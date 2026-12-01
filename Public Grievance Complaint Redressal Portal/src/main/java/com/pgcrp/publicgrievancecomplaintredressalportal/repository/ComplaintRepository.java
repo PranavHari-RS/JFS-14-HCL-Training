@@ -39,10 +39,9 @@ public class ComplaintRepository {
         return Collections.unmodifiableList(repository.findAll());
     }
 
-    public Complaint findById(String complaintId) {
-        return repository.findById(complaintId).orElse(null);
+    public Optional<Complaint> findById(String complaintId) {
+        return repository.findById(complaintId);
     }
-
     public boolean complaintExists(String complaintId) {
         return repository.existsById(complaintId);
     }

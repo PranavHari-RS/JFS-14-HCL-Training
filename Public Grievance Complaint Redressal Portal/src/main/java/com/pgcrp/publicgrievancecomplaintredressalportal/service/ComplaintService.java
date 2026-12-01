@@ -78,8 +78,8 @@
             workers.add(worker);
         }
 
-        public FieldWorker findWorkerById(String workerId) {
-            return workerMap.get(workerId);
+        public Optional<FieldWorker> findWorkerById(String workerId) {
+            return Optional.ofNullable(workerMap.get(workerId));
         }
 
         public void fileComplaint(String citizenId, String category,
@@ -170,16 +170,13 @@
 
         private Complaint getComplaintOrThrow(String complaintId) {
 
-            Complaint complaint = repository.findById(complaintId);
-
-            if (complaint == null) {
-                throw new ComplaintNotFoundException(
-                        "Complaint not found: " + complaintId);
-            }
-
-            return complaint;
+            return repository.findById(complaintId)
+                    .orElseThrow(() ->
+                            new ComplaintNotFoundException(
+                                    "Complaint not found: " + complaintId
+                            )
+                    );
         }
-
         public boolean complaintExists(String complaintId) {
             return repository.complaintExists(complaintId);
         }

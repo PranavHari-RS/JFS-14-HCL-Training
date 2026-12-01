@@ -3,6 +3,7 @@ package com.pgcrp.publicgrievancecomplaintredressalportal;
 import com.pgcrp.publicgrievancecomplaintredressalportal.model.*;
 import com.pgcrp.publicgrievancecomplaintredressalportal.repository.*;
 import com.pgcrp.publicgrievancecomplaintredressalportal.sampledata.CsvDataLoader;
+import com.pgcrp.publicgrievancecomplaintredressalportal.exception.ComplaintNotFoundException;
 
 public class Day9RepositoryDemo {
 
@@ -42,37 +43,51 @@ public class Day9RepositoryDemo {
 
         System.out.println("\n===== FIND COMPLAINT =====");
 
-        Complaint complaint = complaintRepository.findById("C101");
+        Complaint complaint = complaintRepository.findById("C101")
+                .orElseThrow(() ->
+                        new ComplaintNotFoundException(
+                                "Complaint not found: C101"
+                        )
+                );
 
         System.out.println(complaint);
 
         System.out.println("\n===== FIND CITIZEN =====");
 
-        System.out.println(
-                citizenRepository.findById("U101").orElse(null)
-        );
+        Citizen citizen = citizenRepository.findById("U101")
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Citizen not found: U101")
+                );
+
+        System.out.println(citizen);
 
         System.out.println("\n===== FIND FIELD WORKER =====");
 
-        System.out.println(
-                workerRepository.findById("F101").orElse(null)
-        );
+        FieldWorker worker = workerRepository.findById("F101")
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Field worker not found: F101")
+                );
+
+        System.out.println(worker);
 
         System.out.println("\n===== UPDATE COMPLAINT =====");
 
-        if (complaint != null) {
+        complaint.setStatus("RESOLVED");
 
-            complaint.setStatus("RESOLVED");
+        complaintRepository.updateComplaint(
+                complaint.getComplaintId(),
+                complaint
+        );
 
-            complaintRepository.updateComplaint(
-                    complaint.getComplaintId(),
-                    complaint
-            );
+        System.out.println(
+                complaintRepository.findById("C101")
+                        .orElseThrow(() ->
+                                new ComplaintNotFoundException(
+                                        "Complaint not found: C101"
+                                )
+                        )
+        );
 
-            System.out.println(
-                    complaintRepository.findById("C101")
-            );
-        }
 
         System.out.println("\n===== DELETE COMPLAINT =====");
 
