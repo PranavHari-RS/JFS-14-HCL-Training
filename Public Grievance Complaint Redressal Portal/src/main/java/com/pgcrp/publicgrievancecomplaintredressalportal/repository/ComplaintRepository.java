@@ -1,6 +1,7 @@
 package com.pgcrp.publicgrievancecomplaintredressalportal.repository;
 
 import com.pgcrp.publicgrievancecomplaintredressalportal.model.Complaint;
+import java.util.stream.Collectors;
 
 import java.util.*;
 
@@ -64,11 +65,15 @@ public class ComplaintRepository {
 
     public Map<String, Complaint> getSortedComplaintReport() {
 
-        Map<String, Complaint> sorted = new TreeMap<>();
-
-        for (Complaint complaint : repository.findAll()) {
-            sorted.put(complaint.getComplaintId(), complaint);
-        }
+        Map<String, Complaint> sorted =
+                repository.findAll()
+                        .stream()
+                        .collect(Collectors.toMap(
+                                Complaint::getComplaintId,
+                                complaint -> complaint,
+                                (existing, replacement) -> existing,
+                                TreeMap::new
+                        ));
 
         return Collections.unmodifiableMap(sorted);
     }

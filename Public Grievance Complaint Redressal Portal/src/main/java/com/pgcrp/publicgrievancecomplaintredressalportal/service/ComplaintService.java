@@ -12,22 +12,23 @@
     import com.pgcrp.publicgrievancecomplaintredressalportal.model.ComplaintFeedback;
     import com.pgcrp.publicgrievancecomplaintredressalportal.repository.ComplaintFeedbackRepository;
     import java.time.LocalDateTime;
+    import java.util.stream.Collectors;
     import java.time.Duration;
 
     import java.util.*;
     
     public class ComplaintService {
-    
+
         private final ComplaintRepository repository = new ComplaintRepository();
-    
+
         private final CitizenRepository citizenRepository = new CitizenRepository();
-    
+
         private final FieldWorkerRepository fieldWorkerRepository = new FieldWorkerRepository();
-    
+
         private final Map<String, FieldWorker> workerMap = new HashMap<>();
-    
+
         private final List<FieldWorker> workers = new ArrayList<>();
-    
+
         private int complaintCounter = 1;
 
         private final ComplaintFeedbackRepository feedbackRepository =
@@ -37,19 +38,19 @@
 
 
         public ComplaintService() {
-    
+
             System.out.println("\n===== LOADING CSV SEED DATA =====");
-    
+
             CsvDataLoader.loadComplaints(repository);
-    
+
             CsvDataLoader.loadCitizens(citizenRepository);
-    
+
             CsvDataLoader.loadFieldWorkers(fieldWorkerRepository);
-    
+
             for (FieldWorker worker : fieldWorkerRepository.findAll()) {
                 addWorker(worker);
             }
-    
+
             complaintCounter = repository.getAllComplaints()
                     .stream()
                     .map(Complaint::getComplaintId)
@@ -57,39 +58,39 @@
                     .mapToInt(id -> Integer.parseInt(id.substring(1)))
                     .max()
                     .orElse(0) + 1;
-    
+
             System.out.println("\n===== DATA LOADED SUCCESSFULLY =====");
-    
+
             System.out.println(
                     "Total Complaints: " + repository.getComplaintCount());
-    
+
             System.out.println(
                     "Total Citizens: " + citizenRepository.count());
-    
+
             System.out.println(
                     "Total Field Workers: " + fieldWorkerRepository.count());
         }
-    
+
         private void addWorker(FieldWorker worker) {
-    
+
             workerMap.put(worker.getWorkerId(), worker);
-    
+
             workers.add(worker);
         }
-    
+
         public FieldWorker findWorkerById(String workerId) {
             return workerMap.get(workerId);
         }
-    
+
         public void fileComplaint(String citizenId, String category,
                                   String description, String location) {
-    
+
             Complaint.validateDescription(description);
-    
+
             String complaintId = String.format("C%03d", complaintCounter);
-    
+
             Complaint complaint = new Complaint();
-    
+
             complaint.setComplaintId(complaintId);
             complaint.setCitizenId(citizenId);
             complaint.setCategory(category);
@@ -98,102 +99,102 @@
             complaint.setStatus("REGISTERED");
             complaint.setPriority("NORMAL");
             complaint.setCreatedAt(LocalDateTime.now());
-    
+
             boolean saved = repository.saveComplaint(complaintId, complaint);
-    
+
             if (saved) {
-    
+
                 complaintCounter++;
-    
+
                 System.out.println("Complaint filed successfully!");
                 System.out.println("Complaint ID: " + complaintId);
                 System.out.println("Status: REGISTERED");
-    
+
             } else {
                 System.out.println("Duplicate complaint ID!");
             }
         }
-    
+
         public void routeComplaint() {
-    
+
             Complaint complaint = repository.getNextPendingComplaint();
-    
+
             if (complaint == null) {
                 System.out.println("No pending complaints.");
                 return;
             }
-    
+
             complaint.setStatus("ROUTED");
-    
+
             repository.removeNextPendingComplaint();
-    
+
             System.out.println("Complaint routed successfully!");
             System.out.println("Complaint ID: " + complaint.getComplaintId());
             System.out.println("Category: " + complaint.getCategory());
             System.out.println("Status: " + complaint.getStatus());
         }
-    
+
         public void assignFieldWorker(String complaintId,
                                       ComplaintRoutingStrategy strategy) {
-    
+
             Complaint complaint = getComplaintOrThrow(complaintId);
-    
+
             if (!"ROUTED".equals(complaint.getStatus())) {
-    
+
                 System.out.println(
                         "Complaint must be routed before assignment.");
-    
+
                 return;
             }
-    
+
             FieldWorker worker = strategy.assignWorker(complaint, workers);
-    
+
             if (worker == null) {
-    
+
                 System.out.println("No suitable field worker available.");
-    
+
                 return;
             }
-    
+
             complaint.setAssignedWorkerId(worker.getWorkerId());
             complaint.setStatus("ASSIGNED");
-    
+
             worker.setActiveComplaintCount(
                     worker.getActiveComplaintCount() + 1);
-    
+
             System.out.println("Field worker assigned successfully!");
             System.out.println("Complaint ID: " + complaintId);
             System.out.println("Worker ID: " + worker.getWorkerId());
             System.out.println("Status: ASSIGNED");
         }
-    
+
         private Complaint getComplaintOrThrow(String complaintId) {
-    
+
             Complaint complaint = repository.findById(complaintId);
-    
+
             if (complaint == null) {
                 throw new ComplaintNotFoundException(
                         "Complaint not found: " + complaintId);
             }
-    
+
             return complaint;
         }
-    
+
         public boolean complaintExists(String complaintId) {
             return repository.complaintExists(complaintId);
         }
-    
+
         public void updateComplaintStatus(String complaintId, String newStatus) {
-    
+
             Complaint complaint = getComplaintOrThrow(complaintId);
-    
+
             if (newStatus == null || newStatus.isBlank()) {
                 throw new InvalidComplaintException(
                         "Complaint status cannot be empty.");
             }
-    
+
             String status = newStatus.trim().toUpperCase();
-    
+
             Set<String> validStatuses = Set.of(
                     "REGISTERED",
                     "ROUTED",
@@ -202,7 +203,7 @@
                     "RESOLVED",
                     "REOPENED"
             );
-    
+
             if (!validStatuses.contains(status)) {
                 throw new InvalidComplaintException(
                         "Invalid complaint status: " + newStatus);
@@ -215,40 +216,40 @@
             } else {
                 complaint.setResolvedAt(null);
             }
-    
+
             System.out.println("Complaint status updated successfully!");
             System.out.println("Complaint ID: " + complaintId);
             System.out.println("New Status: " + status);
         }
-    
+
         public void escalateComplaint(String complaintId) {
-    
+
             Complaint complaint = getComplaintOrThrow(complaintId);
-    
+
             if (complaint.isEscalated()) {
                 System.out.println("Complaint is already escalated.");
                 return;
             }
-    
+
             if ("RESOLVED".equals(complaint.getStatus())) {
                 System.out.println("Resolved complaints cannot be escalated.");
                 return;
             }
-    
+
             complaint.setEscalated(true);
             complaint.setPriority("HIGH");
-    
+
             System.out.println("Complaint escalated successfully!");
             System.out.println("Complaint ID: " + complaintId);
             System.out.println("Priority: HIGH");
         }
-    
+
         public void trackComplaint(String complaintId) {
-    
+
             Complaint complaint = getComplaintOrThrow(complaintId);
-    
+
             System.out.println("\n===== COMPLAINT DETAILS =====");
-    
+
             System.out.println("Complaint ID: " + complaint.getComplaintId());
             System.out.println("Citizen ID: " + complaint.getCitizenId());
             System.out.println("Category: " + complaint.getCategory());
@@ -259,20 +260,18 @@
             System.out.println("Assigned Worker: " + complaint.getAssignedWorkerId());
             System.out.println("Escalated: " + complaint.isEscalated());
         }
-    
+
         public void displaySortedReport() {
-    
+
             System.out.println("\n===== SORTED COMPLAINT REPORT =====");
-    
+
             repository.getSortedComplaintReport().forEach(
                     (id, complaint) -> System.out.println(complaint)
             );
         }
 
-        public void displayPriorityReport() {
 
-            List<Complaint> complaints =
-                    new ArrayList<>(repository.getAllComplaints());
+        public void displayPriorityReport() {
 
             Map<String, Integer> priorityRank = Map.of(
                     "HIGH", 1,
@@ -281,54 +280,63 @@
                     "LOW", 4
             );
 
-            complaints.sort((c1, c2) -> {
+            List<Complaint> complaints =
+                    repository.getAllComplaints().stream()
+                            .sorted((c1, c2) -> {
 
-                String p1 = c1.getPriority();
-                String p2 = c2.getPriority();
+                                String p1 = c1.getPriority();
+                                String p2 = c2.getPriority();
 
-                int rank1 = p1 == null ? 4 :
-                        priorityRank.getOrDefault(p1.toUpperCase(), 5);
+                                int rank1 = p1 == null ? 4 :
+                                        priorityRank.getOrDefault(
+                                                p1.toUpperCase(), 5);
 
-                int rank2 = p2 == null ? 4 :
-                        priorityRank.getOrDefault(p2.toUpperCase(), 5);
+                                int rank2 = p2 == null ? 4 :
+                                        priorityRank.getOrDefault(
+                                                p2.toUpperCase(), 5);
 
-                int result = Integer.compare(rank1, rank2);
+                                int result = Integer.compare(rank1, rank2);
 
-                if (result != 0) {
-                    return result;
-                }
+                                if (result != 0) {
+                                    return result;
+                                }
 
-                return c1.getComplaintId().compareTo(c2.getComplaintId());
-            });
+                                return c1.getComplaintId()
+                                        .compareTo(c2.getComplaintId());
+                            })
+                            .toList();
 
             System.out.println("\n===== PRIORITY SORTED REPORT =====");
 
             complaints.forEach(System.out::println);
         }
 
+
         public void displayStatusReport() {
 
             List<Complaint> complaints =
-                    new ArrayList<>(repository.getAllComplaints());
+                    repository.getAllComplaints().stream()
+                            .sorted((c1, c2) -> {
 
-            complaints.sort((c1, c2) -> {
+                                int result = String.CASE_INSENSITIVE_ORDER.compare(
+                                        c1.getStatus(),
+                                        c2.getStatus()
+                                );
 
-                int result = String.CASE_INSENSITIVE_ORDER.compare(
-                        c1.getStatus(),
-                        c2.getStatus()
-                );
+                                if (result != 0) {
+                                    return result;
+                                }
 
-                if (result != 0) {
-                    return result;
-                }
-
-                return c1.getComplaintId().compareTo(c2.getComplaintId());
-            });
+                                return c1.getComplaintId()
+                                        .compareTo(c2.getComplaintId());
+                            })
+                            .toList();
 
             System.out.println("\n===== STATUS SORTED REPORT =====");
 
             complaints.forEach(System.out::println);
         }
+
 
         public void rateComplaint(String complaintId, int rating, String comments) {
 
@@ -409,47 +417,51 @@
             System.out.println("New Status: REOPENED");
         }
 
+
         public void viewSLACompliance() {
 
             List<Complaint> complaints =
-                    new ArrayList<>(repository.getAllComplaints());
+                    repository.getAllComplaints().stream()
+                            .toList();
 
             if (complaints.isEmpty()) {
                 System.out.println("No complaints available.");
                 return;
             }
 
-            int compliant = 0;
-            int breached = 0;
-            int unavailable = 0;
+            LocalDateTime now = LocalDateTime.now();
+
+            // Separate complaints with available SLA data
+            Map<Boolean, List<Complaint>> slaPartitions =
+                    complaints.stream()
+                            .filter(complaint ->
+                                    complaint.getCreatedAt() != null)
+                            .collect(Collectors.partitioningBy(
+                                    complaint ->
+                                            isSlaCompliant(complaint, now)
+                            ));
+
+            // Count complaints with unavailable data
+            long unavailable = complaints.stream()
+                    .filter(complaint ->
+                            complaint.getCreatedAt() == null)
+                    .count();
 
             System.out.println("\n===== SLA COMPLIANCE REPORT =====");
 
-            for (Complaint complaint : complaints) {
-
-                LocalDateTime createdAt = complaint.getCreatedAt();
-                LocalDateTime resolvedAt = complaint.getResolvedAt();
-
-                if (createdAt == null) {
-                    unavailable++;
-
-                    System.out.println("\nComplaint ID: "
-                            + complaint.getComplaintId());
-                    System.out.println("SLA Status: DATA UNAVAILABLE");
-                    continue;
-                }
-
-                long slaHours = 48;
-
-                LocalDateTime deadline = createdAt.plusHours(slaHours);
-
-                LocalDateTime comparisonTime =
-                        resolvedAt != null ? resolvedAt : LocalDateTime.now();
-
-                boolean isCompliant = !comparisonTime.isAfter(deadline);
+            // Display individual complaint SLA details
+            complaints.stream().forEach(complaint -> {
 
                 System.out.println("\nComplaint ID: "
                         + complaint.getComplaintId());
+
+                if (complaint.getCreatedAt() == null) {
+                    System.out.println("SLA Status: DATA UNAVAILABLE");
+                    return;
+                }
+
+                LocalDateTime deadline =
+                        complaint.getCreatedAt().plusHours(48);
 
                 System.out.println("Category: "
                         + complaint.getCategory());
@@ -459,16 +471,19 @@
 
                 System.out.println("SLA Deadline: " + deadline);
 
-                if (isCompliant) {
-                    compliant++;
+                if (isSlaCompliant(complaint, now)) {
                     System.out.println("SLA Status: COMPLIANT");
                 } else {
-                    breached++;
                     System.out.println("SLA Status: BREACHED");
                 }
-            }
+            });
 
-            int evaluated = compliant + breached;
+            // Get counts from the partitioned results
+            long compliant = slaPartitions.get(true).size();
+
+            long breached = slaPartitions.get(false).size();
+
+            int evaluated = (int) (compliant + breached);
 
             double complianceRate = evaluated == 0
                     ? 0
@@ -484,5 +499,21 @@
             System.out.printf("SLA Compliance Rate: %.2f%%%n",
                     complianceRate);
         }
+
+        // Helper method to check SLA compliance
+        private boolean isSlaCompliant(
+                Complaint complaint, LocalDateTime now) {
+
+            LocalDateTime deadline =
+                    complaint.getCreatedAt().plusHours(48);
+
+            LocalDateTime comparisonTime =
+                    complaint.getResolvedAt() != null
+                            ? complaint.getResolvedAt()
+                            : now;
+
+            return !comparisonTime.isAfter(deadline);
+        }
+
 
     }

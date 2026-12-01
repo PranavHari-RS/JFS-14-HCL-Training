@@ -2,7 +2,7 @@ package com.pgcrp.publicgrievancecomplaintredressalportal.sampledata;
 
 import com.pgcrp.publicgrievancecomplaintredressalportal.model.*;
 import com.pgcrp.publicgrievancecomplaintredressalportal.repository.*;
-
+import java.time.LocalDateTime;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 
@@ -24,7 +24,7 @@ public class CsvDataLoader {
 
                 String[] data = line.split(",", -1);
 
-                if (data.length != 10) {
+                if (data.length != 11) {
                     throw new IllegalArgumentException(
                             "Invalid complaint CSV row: " + line
                     );
@@ -41,6 +41,10 @@ public class CsvDataLoader {
                         data[7].trim(),
                         Boolean.parseBoolean(data[8].trim()),
                         Integer.parseInt(data[9].trim())
+                );
+
+                complaint.setCreatedAt(
+                        LocalDateTime.parse(data[10].trim())
                 );
 
                 repository.saveComplaint(
