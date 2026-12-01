@@ -1,0 +1,10 @@
+
+package com.pgcrp.subscriptioncalculator.exception;
+
+public class SubscriptionNotFoundException
+        extends RuntimeException {
+
+    public SubscriptionNotFoundException(String message) {
+        super(message);
+    }
+}
