@@ -190,3 +190,18 @@ Core Java integration milestone covering the functionality developed during Days
 ## Project
 
 HCL Java Full Stack Training – Public Grievance Complaint Redressal Portal.
+
+
+### Day 16 – CompletableFuture Integration
+
+**Project Task: Parallel Field Worker Availability Check**
+
+- Implemented asynchronous worker availability checks using Java `CompletableFuture`.
+- Used `supplyAsync()` to check worker availability concurrently.
+- Used `exceptionally()` to handle individual task failures.
+- Used `CompletableFuture.allOf()` to wait for all availability checks to complete.
+- Displayed only available field workers through the new Option 13 in the console menu.
+- Tested the functionality with available and unavailable workers.
+- Verified that the existing worker assignment functionality continues to work.
+
+**Testing:** Successfully verified the availability check with all three workers available and with F102 temporarily marked unavailable.

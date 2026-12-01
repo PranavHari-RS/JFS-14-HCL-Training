@@ -31,6 +31,7 @@ public class ConsoleMenu {
                 System.out.println("10. View Sorted Complaint Report");
                 System.out.println("11. View Priority Sorted Report");
                 System.out.println("12. View Status Sorted Report");
+                System.out.println("13. Check Available Field Workers (Parallel)");
 
                 System.out.print("Enter your choice: ");
 
@@ -221,6 +222,15 @@ public class ConsoleMenu {
 
                     case 12:
                         complaintService.displayStatusReport();
+                        break;
+
+                    case 13:
+
+                        //System.out.println
+                        // "\n===== DAY 16: PARALLEL WORKER AVAILABILITY CHECK =====");
+
+                        complaintService.displayAvailableWorkers();
+
                         break;
 
                     default:

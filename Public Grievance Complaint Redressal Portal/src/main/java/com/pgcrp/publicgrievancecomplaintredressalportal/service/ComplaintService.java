@@ -19,6 +19,8 @@
     
     public class ComplaintService {
 
+        private final WorkerAvailabilityService availabilityService = new WorkerAvailabilityService();
+
         private final ComplaintRepository repository = new ComplaintRepository();
 
         private final CitizenRepository citizenRepository = new CitizenRepository();
@@ -80,6 +82,49 @@
 
         public Optional<FieldWorker> findWorkerById(String workerId) {
             return Optional.ofNullable(workerMap.get(workerId));
+        }
+
+        public void displayAvailableWorkers() {
+
+            System.out.println(
+                    "\n===== PARALLEL WORKER AVAILABILITY CHECK ====="
+            );
+
+            long startTime = System.currentTimeMillis();
+
+            List<FieldWorker> availableWorkers =
+                    availabilityService.findAvailableWorkers(workers);
+
+            long endTime = System.currentTimeMillis();
+
+            if (availableWorkers.isEmpty()) {
+
+                System.out.println("No available field workers.");
+
+                return;
+            }
+
+            System.out.println("\n===== AVAILABLE FIELD WORKERS =====");
+
+            availableWorkers.forEach(worker -> {
+
+                System.out.println("Worker ID: " + worker.getWorkerId());
+                System.out.println("Name: " + worker.getName());
+                System.out.println("Department: " + worker.getDepartment());
+                System.out.println("Active Complaints: "
+                        + worker.getActiveComplaintCount());
+
+                System.out.println("------------------------------");
+            });
+
+            System.out.println(
+                    "Total Available Workers: " + availableWorkers.size()
+            );
+
+            System.out.println(
+                    "Availability Check Time: "
+                            + (endTime - startTime) + " ms"
+            );
         }
 
         public void fileComplaint(String citizenId, String category,
