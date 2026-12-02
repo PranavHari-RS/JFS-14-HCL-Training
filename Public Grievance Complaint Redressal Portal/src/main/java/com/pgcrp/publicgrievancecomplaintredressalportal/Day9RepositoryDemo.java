@@ -72,7 +72,7 @@ public class Day9RepositoryDemo {
 
         System.out.println("\n===== UPDATE COMPLAINT =====");
 
-        complaint.setStatus("RESOLVED");
+        complaint.setStatus(ComplaintStatus.RESOLVED);
 
         complaintRepository.updateComplaint(
                 complaint.getComplaintId(),

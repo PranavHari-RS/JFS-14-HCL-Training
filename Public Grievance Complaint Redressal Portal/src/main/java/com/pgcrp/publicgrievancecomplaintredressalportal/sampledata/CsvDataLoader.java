@@ -36,7 +36,7 @@ public class CsvDataLoader {
                         data[2].trim(),
                         data[3].trim(),
                         data[4].trim(),
-                        data[5].trim(),
+                        ComplaintStatus.valueOf(data[5].trim().toUpperCase()),
                         data[6].trim(),
                         data[7].trim(),
                         Boolean.parseBoolean(data[8].trim()),

@@ -2,7 +2,7 @@ package com.pgcrp.publicgrievancecomplaintredressalportal.menu;
 
 import com.pgcrp.publicgrievancecomplaintredressalportal.service.ComplaintService;
 import com.pgcrp.publicgrievancecomplaintredressalportal.strategy.ComplaintRoutingStrategy;
-
+import com.pgcrp.publicgrievancecomplaintredressalportal.model.ComplaintResponse;
 import java.util.Scanner;
 import java.util.Comparator;
 
@@ -146,7 +146,15 @@ public class ConsoleMenu {
                         System.out.print("Enter Complaint ID: ");
                         String trackId = scanner.nextLine();
 
-                        complaintService.trackComplaint(trackId);
+                        ComplaintResponse response =
+                                complaintService.getComplaintResponse(trackId);
+
+                        System.out.println("\n===== COMPLAINT RESPONSE (JAVA RECORD) =====");
+                        System.out.println("Complaint ID: " + response.complaintId());
+                        System.out.println("Category: " + response.category());
+                        System.out.println("Location: " + response.location());
+                        System.out.println("Status: " + response.status());
+                        System.out.println("Assigned Worker: " + response.assignedWorkerId());
 
                         break;
 

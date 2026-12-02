@@ -11,7 +11,7 @@ public class Complaint extends BaseEntity{
     private String category;
     private String description;
     private String location;
-    private String status;
+    private ComplaintStatus status;
     private String priority;
     private String assignedWorkerId;
     private boolean escalated;
@@ -30,7 +30,7 @@ public class Complaint extends BaseEntity{
         this.reopened = reopened;
     }
     public Complaint(String complaintId, String citizenId, String category,
-                     String description, String location, String status,
+                     String description, String location, ComplaintStatus status,
                      String priority, String assignedWorkerId,
                      boolean escalated, int rating) {
         this.complaintId = complaintId;
@@ -93,11 +93,11 @@ public class Complaint extends BaseEntity{
         this.location = location;
     }
 
-    public String getStatus() {
+    public ComplaintStatus getStatus() {
         return status;
     }
 
-    public void setStatus(String status) {
+    public void setStatus(ComplaintStatus status) {
         this.status = status;
     }
 

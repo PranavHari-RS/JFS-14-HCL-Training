@@ -13,6 +13,9 @@
     import com.pgcrp.publicgrievancecomplaintredressalportal.repository.ComplaintFeedbackRepository;
     import java.time.LocalDateTime;
     import java.util.stream.Collectors;
+    import com.pgcrp.publicgrievancecomplaintredressalportal.model.ComplaintStatus;
+    import java.util.Locale;
+    import com.pgcrp.publicgrievancecomplaintredressalportal.model.ComplaintResponse;
     import java.time.Duration;
 
     import java.util.*;
@@ -37,6 +40,8 @@
                 new ComplaintFeedbackRepository();
 
         private long feedbackCounter = 1;
+
+        private final NotificationTemplate notificationTemplate = new NotificationTemplate();
 
 
         public ComplaintService() {
@@ -141,7 +146,7 @@
             complaint.setCategory(category);
             complaint.setDescription(description);
             complaint.setLocation(location);
-            complaint.setStatus("REGISTERED");
+            complaint.setStatus(ComplaintStatus.REGISTERED);
             complaint.setPriority("NORMAL");
             complaint.setCreatedAt(LocalDateTime.now());
 
@@ -169,7 +174,7 @@
                 return;
             }
 
-            complaint.setStatus("ROUTED");
+            complaint.setStatus(ComplaintStatus.ROUTED);
 
             repository.removeNextPendingComplaint();
 
@@ -184,7 +189,7 @@
 
             Complaint complaint = getComplaintOrThrow(complaintId);
 
-            if (!"ROUTED".equals(complaint.getStatus())) {
+            if (complaint.getStatus() != ComplaintStatus.ROUTED) {
 
                 System.out.println(
                         "Complaint must be routed before assignment.");
@@ -202,7 +207,7 @@
             }
 
             complaint.setAssignedWorkerId(worker.getWorkerId());
-            complaint.setStatus("ASSIGNED");
+            complaint.setStatus(ComplaintStatus.ASSIGNED);
 
             worker.setActiveComplaintCount(
                     worker.getActiveComplaintCount() + 1);
@@ -226,6 +231,7 @@
             return repository.complaintExists(complaintId);
         }
 
+
         public void updateComplaintStatus(String complaintId, String newStatus) {
 
             Complaint complaint = getComplaintOrThrow(complaintId);
@@ -235,25 +241,26 @@
                         "Complaint status cannot be empty.");
             }
 
-            String status = newStatus.trim().toUpperCase();
+            ComplaintStatus status;
 
-            Set<String> validStatuses = Set.of(
-                    "REGISTERED",
-                    "ROUTED",
-                    "ASSIGNED",
-                    "IN_PROGRESS",
-                    "RESOLVED",
-                    "REOPENED"
-            );
-
-            if (!validStatuses.contains(status)) {
+            try {
+                status = ComplaintStatus.valueOf(
+                        newStatus.trim().toUpperCase(Locale.ROOT)
+                );
+            } catch (IllegalArgumentException e) {
                 throw new InvalidComplaintException(
                         "Invalid complaint status: " + newStatus);
             }
 
+            boolean isResolved = switch (status) {
+                case RESOLVED -> true;
+                case REGISTERED, ROUTED, ASSIGNED,
+                     IN_PROGRESS, REOPENED -> false;
+            };
+
             complaint.setStatus(status);
 
-            if ("RESOLVED".equals(status)) {
+            if (isResolved) {
                 complaint.setResolvedAt(LocalDateTime.now());
             } else {
                 complaint.setResolvedAt(null);
@@ -262,7 +269,9 @@
             System.out.println("Complaint status updated successfully!");
             System.out.println("Complaint ID: " + complaintId);
             System.out.println("New Status: " + status);
+            System.out.println(notificationTemplate.complaintStatusNotification(complaint));
         }
+
 
         public void escalateComplaint(String complaintId) {
 
@@ -273,7 +282,7 @@
                 return;
             }
 
-            if ("RESOLVED".equals(complaint.getStatus())) {
+            if (complaint.getStatus() == ComplaintStatus.RESOLVED) {
                 System.out.println("Resolved complaints cannot be escalated.");
                 return;
             }
@@ -360,10 +369,7 @@
                     repository.getAllComplaints().stream()
                             .sorted((c1, c2) -> {
 
-                                int result = String.CASE_INSENSITIVE_ORDER.compare(
-                                        c1.getStatus(),
-                                        c2.getStatus()
-                                );
+                                int result = c1.getStatus().compareTo(c2.getStatus());
 
                                 if (result != 0) {
                                     return result;
@@ -384,7 +390,7 @@
 
             Complaint complaint = getComplaintOrThrow(complaintId);
 
-            if (!"RESOLVED".equals(complaint.getStatus())) {
+            if (complaint.getStatus() != ComplaintStatus.RESOLVED) {
                 throw new InvalidComplaintException(
                         "Only resolved complaints can be rated."
                 );
@@ -431,7 +437,7 @@
 
             Complaint complaint = getComplaintOrThrow(complaintId);
 
-            if (!"RESOLVED".equals(complaint.getStatus())) {
+            if (complaint.getStatus() != ComplaintStatus.RESOLVED) {
                 throw new InvalidComplaintException(
                         "Only resolved complaints can be reopened."
                 );
@@ -449,7 +455,7 @@
                 );
             }
 
-            complaint.setStatus("REOPENED");
+            complaint.setStatus(ComplaintStatus.REOPENED);
             complaint.setReopened(true);
             complaint.setResolvedAt(null);
 
@@ -557,5 +563,15 @@
             return !comparisonTime.isAfter(deadline);
         }
 
+        public ComplaintResponse getComplaintResponse(String complaintId) {
+            Complaint complaint = getComplaintOrThrow(complaintId);
 
+            return new ComplaintResponse(
+                    complaint.getComplaintId(),
+                    complaint.getCategory(),
+                    complaint.getLocation(),
+                    complaint.getStatus(),
+                    complaint.getAssignedWorkerId()
+            );
+        }
     }

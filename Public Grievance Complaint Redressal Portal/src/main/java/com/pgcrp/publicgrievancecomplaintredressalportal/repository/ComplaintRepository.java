@@ -2,6 +2,7 @@ package com.pgcrp.publicgrievancecomplaintredressalportal.repository;
 
 import com.pgcrp.publicgrievancecomplaintredressalportal.model.Complaint;
 import java.util.stream.Collectors;
+import com.pgcrp.publicgrievancecomplaintredressalportal.model.ComplaintStatus;
 
 import java.util.*;
 
@@ -26,12 +27,9 @@ public class ComplaintRepository {
 
         repository.save(complaint);
 
-        if ("REGISTERED".equalsIgnoreCase(complaint.getStatus())
-                || "OPEN".equalsIgnoreCase(complaint.getStatus())) {
-
+        if (complaint.getStatus() == ComplaintStatus.REGISTERED) {
             pendingComplaints.offer(complaint);
         }
-
         return true;
     }
 
