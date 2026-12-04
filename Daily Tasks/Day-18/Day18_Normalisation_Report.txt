@@ -1,0 +1,230 @@
+HCL JFS-14 – DAY 18
+NORMALISATION WORKSHOP
+College Registration System
+
+Student Name: Pranav Hari R S  
+Topic: Database Normalisation – 1NF, 2NF and 3NF  
+Platform: MySQL Workbench  
+Database Name: college_normalisation
+
+---
+
+1. Objective
+
+The objective of this workshop is to understand database normalisation by converting a flat college registration table into Third Normal Form (3NF).
+
+The original table contains student, course, faculty and fee information in a single table. The data is separated into multiple related tables to reduce redundancy, avoid data anomalies and improve data consistency.
+
+2. Original Flat Table
+
+Initially, all information is stored in a single table named `college_registrations_flat`.
+
+| Student_ID | Student_Name | Course_ID | Course_Name | Faculty_ID | Faculty_Name | Course_Fee |
+|---|---|---|---|---|---|---:|
+| S101 | Arun | C101 | Java | F101 | Ravi | 5000 |
+| S101 | Arun | C102 | Python | F102 | Kumar | 4000 |
+| S102 | Priya | C101 | Java | F101 | Ravi | 5000 |
+| S103 | Karthik | C103 | SQL | F103 | Manoj | 3000 |
+| S104 | Divya | C102 | Python | F102 | Kumar | 4000 |
+
+Problems in the Flat Table
+
+1. Student information is repeated for multiple course registrations.
+2. Course information is repeated whenever multiple students register for the same course.
+3. Faculty information is duplicated.
+4. Updating information requires changes in multiple records.
+5. Repeated data can lead to insertion, update and deletion anomalies.
+
+3. First Normal Form (1NF)
+
+Rule: Every column must contain atomic (single) values, and there should be no repeating groups or multiple values in a single cell.
+
+The original table already satisfies 1NF because every column contains a single value.
+
+The composite primary key is:
+
+`(student_id, course_id)`
+
+This combination uniquely identifies each student-course registration.
+
+Result: The original table satisfies First Normal Form (1NF).
+
+4. Second Normal Form (2NF)
+
+Rule:
+- The table must already satisfy 1NF.
+- Every non-key attribute must depend on the whole candidate key, not just part of it.
+
+The original composite key is `(student_id, course_id)`.
+
+The following partial dependencies exist:
+
+- `student_id → student_name`
+- `course_id → course_name, faculty_id, faculty_name, course_fee`
+
+Student information depends only on `student_id`, while course information depends only on `course_id`.
+
+To remove these partial dependencies, the original table is divided into three tables.
+
+ 4.1 STUDENT_2NF
+
+| student_id (PK) | student_name |
+|---|---|
+| S101 | Arun |
+| S102 | Priya |
+| S103 | Karthik |
+| S104 | Divya |
+
+ 4.2 COURSE_2NF
+
+| course_id (PK) | course_name | faculty_id | faculty_name | course_fee |
+|---|---|---|---|---:|
+| C101 | Java | F101 | Ravi | 5000 |
+| C102 | Python | F102 | Kumar | 4000 |
+| C103 | SQL | F103 | Manoj | 3000 |
+
+ 4.3 REGISTRATION_2NF
+
+| student_id (PK, FK) | course_id (PK, FK) |
+|---|---|
+| S101 | C101 |
+| S101 | C102 |
+| S102 | C101 |
+| S103 | C103 |
+| S104 | C102 |
+
+Result: Partial dependencies are removed, and the tables satisfy Second Normal Form (2NF).
+
+5. Third Normal Form (3NF)
+
+Rule:
+- The tables must already satisfy 2NF.
+- There must be no transitive dependency of non-key attributes on a candidate key.
+
+In the COURSE_2NF table, the following transitive dependency exists:
+
+- `course_id → faculty_id`
+- `faculty_id → faculty_name`
+
+Therefore:
+
+`course_id → faculty_id → faculty_name`
+
+Faculty information depends on faculty_id rather than directly on the course's primary key.
+
+To remove this transitive dependency, faculty details are separated into a new FACULTY table.
+
+The final database contains four tables.
+
+ 5.1 STUDENT
+
+| student_id (PK) | student_name |
+|---|---|
+| S101 | Arun |
+| S102 | Priya |
+| S103 | Karthik |
+| S104 | Divya |
+
+ 5.2 FACULTY
+
+| faculty_id (PK) | faculty_name |
+|---|---|
+| F101 | Ravi |
+| F102 | Kumar |
+| F103 | Manoj |
+
+ 5.3 COURSE
+
+| course_id (PK) | course_name | faculty_id (FK) | course_fee |
+|---|---|---|---:|
+| C101 | Java | F101 | 5000 |
+| C102 | Python | F102 | 4000 |
+| C103 | SQL | F103 | 3000 |
+
+ 5.4 REGISTRATION
+
+| student_id (PK, FK) | course_id (PK, FK) |
+|---|---|
+| S101 | C101 |
+| S101 | C102 |
+| S102 | C101 |
+| S103 | C103 |
+| S104 | C102 |
+
+Result: Transitive dependencies are removed, and the final database satisfies Third Normal Form (3NF).
+
+6. Functional Dependencies
+
+The functional dependencies identified in the database are:
+
+1. `student_id → student_name`
+2. `faculty_id → faculty_name`
+3. `course_id → course_name, faculty_id, course_fee`
+4. `(student_id, course_id) → registration`
+
+These dependencies help identify how the original table should be divided into smaller related tables.
+
+7. Entity Relationship Diagram (ER Diagram)
+
+The final ER diagram contains four entities:
+
+- STUDENT
+- FACULTY
+- COURSE
+- REGISTRATION
+
+Relationships and Cardinalities
+
+| Relationship | Cardinality | Explanation |
+|---|---|---|
+| STUDENT – REGISTRATION | 1:N | One student can have multiple registrations. |
+| COURSE – REGISTRATION | 1:N | One course can appear in multiple registrations. |
+| FACULTY – COURSE | 1:N | One faculty member can teach multiple courses. |
+
+The REGISTRATION table connects STUDENT and COURSE through a composite primary key consisting of `student_id` and `course_id`.
+
+Insert the exported Day18_ER_Diagram.png image here.
+
+8. SQL Implementation
+
+The complete implementation was performed using MySQL Workbench.
+
+The SQL script includes:
+
+1. Creating the `college_normalisation` database.
+2. Creating and populating the original flat table.
+3. Demonstrating First Normal Form.
+4. Creating the three 2NF tables.
+5. Creating the four final 3NF tables.
+6. Inserting sample records.
+7. Verifying the final tables using SELECT queries.
+8. Joining the final tables to display complete registration information.
+
+SQL File: `Day18_Normalisation_Workshop.sql`
+
+9. Final Verification
+
+The final database was successfully executed and verified in MySQL Workbench.
+
+The final tables are:
+
+- `student`
+- `faculty`
+- `course`
+- `registration`
+
+The final JOIN query successfully combines student, course, faculty and fee information.
+
+Five registration records were successfully retrieved.
+
+10. Conclusion
+
+The College Registration System was successfully normalized from a flat table into Third Normal Form (3NF).
+
+The normalization process involved removing partial dependencies during 2NF and removing transitive dependencies during 3NF.
+
+The final database consists of four related tables: STUDENT, FACULTY, COURSE and REGISTRATION.
+
+This process reduces data redundancy, prevents data anomalies, improves data consistency and provides a well-structured relational database design.
+
+---
