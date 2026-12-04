@@ -246,3 +246,58 @@ pgcrp_db
 Verified table creation, sample data insertion,
 foreign key relationships, JOIN queries,
 aggregate queries and data integrity.
+
+## Day 20 - Business Reports using JOIN, GROUP BY and HAVING
+
+### Database
+MySQL
+
+### Database Name
+pgcrp_db
+
+### SQL Files
+- schema.sql - Defines database tables and constraints.
+- seed.sql - Inserts sample records.
+- day20_business_reports.sql - Contains five business report queries.
+
+### Business Reports
+1. Department-wise Complaint Statistics
+2. Field Worker Performance Analysis
+3. Citizen Complaint Activity Analysis
+4. Department-wise Complaint Status Analysis
+5. Citizen Feedback and Satisfaction Analysis
+
+### SQL Concepts Used
+- INNER JOIN
+- LEFT JOIN
+- GROUP BY
+- HAVING
+- COUNT()
+- SUM()
+- AVG()
+- ROUND()
+- CASE WHEN
+- ORDER BY
+- COUNT(DISTINCT)
+
+### Tables Used
+1. citizens
+2. field_workers
+3. complaints
+4. complaint_feedback
+
+### Report Results
+- 4 departments analyzed.
+- 20 complaints analyzed.
+- 15 field workers with assigned complaints.
+- 20 citizens analyzed.
+- 11 department-wise complaint status groups generated.
+- Average feedback ratings calculated for all 4 departments.
+
+### Verification
+Successfully executed all five business reports in MySQL Workbench.
+
+Verified JOIN operations, GROUP BY and HAVING conditions, aggregate calculations, complaint status distribution, field worker performance and citizen feedback ratings.
+
+### Conclusion
+Successfully implemented five business reports for the Public Grievance Complaint Redressal Portal using SQL JOIN, GROUP BY, HAVING and aggregate functions.
