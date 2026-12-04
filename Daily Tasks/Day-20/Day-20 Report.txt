@@ -1,0 +1,77 @@
+Day 20 - Daily Task: E-commerce SQL Reporting
+
+Database
+MySQL
+
+Database Name
+ecommerce_db
+
+SQL File
+- ecommerce_day20.sql - Creates the e-commerce database, tables, sample data and 10 business reporting queries.
+
+Tables
+1. customers
+2. orders
+3. order_items
+4. products
+5. categories
+6. suppliers
+7. employees
+
+Reporting Questions
+1. Customers who have never placed an order.
+2. Revenue generated per product category.
+3. Categories with average order value greater than ₹500.
+4. Employee and manager relationships using SELF JOIN.
+5. Combined list of products and suppliers using UNION.
+6. Top-spending customers.
+7. Monthly sales revenue.
+8. Number of orders grouped by status.
+9. Products that have never been ordered.
+10. Supplier-wise product and inventory analysis.
+
+SQL Concepts Used
+- INNER JOIN
+- LEFT JOIN
+- SELF JOIN
+- UNION
+- IS NULL
+- GROUP BY
+- HAVING
+- COUNT()
+- SUM()
+- AVG()
+- ORDER BY
+- LIMIT
+- DATE_FORMAT()
+- CASE WHEN
+
+Sample Data
+- 6 Customers
+- 7 Orders
+- 9 Products
+- 5 Categories
+- 3 Suppliers
+- 5 Employees
+- 13 Order Items
+
+Database Features
+- Primary Keys
+- Foreign Keys
+- UNIQUE Constraints
+- NOT NULL Constraints
+- Referential Integrity
+- Self-referencing Foreign Key
+
+Verification
+Successfully executed all 10 business reporting queries in MySQL Workbench.
+
+Verified customers without orders, category-wise revenue, average order values, employee-manager relationships, UNION operations, customer spending, monthly revenue, order status distribution, products without orders and supplier inventory analysis.
+
+Tools Used
+- MySQL
+- MySQL Workbench
+- SQL
+
+Conclusion
+Successfully completed 10 e-commerce business reporting questions using SQL JOIN operations, GROUP BY, HAVING, SELF JOIN, UNION and aggregate functions.
