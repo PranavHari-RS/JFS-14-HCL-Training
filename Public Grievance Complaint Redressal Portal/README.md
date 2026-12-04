@@ -205,3 +205,44 @@ HCL Java Full Stack Training – Public Grievance Complaint Redressal Portal.
 - Verified that the existing worker assignment functionality continues to work.
 
 **Testing:** Successfully verified the availability check with all three workers available and with F102 temporarily marked unavailable.
+
+
+## Day 19 - Database Schema and Seed Data
+
+### Database
+MySQL
+
+### Database Name
+pgcrp_db
+
+### SQL Files
+- schema.sql - Creates database tables and constraints.
+- seed.sql - Inserts sample records.
+
+### Tables
+1. citizens
+2. admins
+3. field_workers
+4. complaints
+5. complaint_feedback
+
+### Sample Data
+- 20 Citizens
+- 2 Admins
+- 20 Field Workers
+- 20 Complaints
+- 20 Complaint Feedback records
+
+### Database Features
+- Primary Keys
+- Foreign Keys
+- NOT NULL Constraints
+- UNIQUE Constraints
+- CHECK Constraints
+- Indexes
+- Referential Integrity
+
+### Verification
+Verified table creation, sample data insertion,
+foreign key relationships, JOIN queries,
+aggregate queries and data integrity.
