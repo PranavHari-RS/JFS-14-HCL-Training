@@ -1,0 +1,86 @@
+HCL JFS-14 TRAINING
+DAY 19 – DAILY TASK REPORT
+
+TASK TITLE:
+Employee and Department Database Management Using MySQL
+
+OBJECTIVE:
+To create an Employee and Department database, insert records, practise SQL filtering and sorting operations, perform JOIN operations, and understand transaction management using COMMIT and ROLLBACK.
+
+TOOLS USED:
+- MySQL Workbench
+- MySQL
+
+DATABASE DETAILS:
+Database Name: employee_management_db
+
+Tables Created:
+1. departments
+2. employees
+
+RECORD DETAILS:
+- Departments: 5
+- Employees: 30
+
+CONCEPTS PRACTISED:
+
+1. Database and Table Creation
+   - CREATE DATABASE
+   - CREATE TABLE
+   - Primary Key
+   - Foreign Key
+
+2. Data Insertion and Retrieval
+   - INSERT INTO
+   - SELECT
+
+3. Filtering Operations
+   - WHERE
+   - BETWEEN
+   - LIKE
+   - IN
+
+4. Sorting Operations
+   - ORDER BY ASC
+   - ORDER BY DESC
+   - LIMIT
+
+5. Joining Tables
+   - INNER JOIN
+
+6. Aggregate Operations
+   - COUNT()
+   - MAX()
+   - AVG()
+   - GROUP BY
+
+7. Transaction Management
+   - START TRANSACTION
+   - COMMIT
+   - ROLLBACK
+
+TASK IMPLEMENTATION:
+Created the employee_management_db database with departments and employees tables. Inserted 5 department records and 30 employee records.
+
+Executed 12 SQL queries to practise data retrieval, filtering, sorting, and joining operations.
+
+Performed UPDATE operations inside transactions and verified the behaviour of COMMIT and ROLLBACK.
+
+EXPECTED OUTCOME:
+- Successfully create the database and tables.
+- Insert and retrieve 30 employee records.
+- Execute filtering and sorting queries.
+- Retrieve employee and department details using INNER JOIN.
+- Understand transaction management and safe updates.
+
+SCREENSHOTS:
+1. Output-1-Updates_1.png
+2. Output-2-Rollback.png
+3. Output-3-Updates_2.png
+4. Output-4-Commit.png
+
+STATUS:
+[Completed the task]
+
+CONCLUSION:
+This task provided practical experience in SQL database creation, data manipulation, filtering, sorting, joining tables, aggregate functions, and transaction management using MySQL.
