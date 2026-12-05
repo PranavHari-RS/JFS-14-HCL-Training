@@ -245,25 +245,17 @@ WHERE o.order_id IS NULL;
 
 SELECT
     cat.category_name,
-
     SUM(oi.quantity * oi.unit_price)
         AS total_revenue
-
 FROM categories cat
-
 INNER JOIN products p
     ON cat.category_id = p.category_id
-
 INNER JOIN order_items oi
     ON p.product_id = oi.product_id
-
 INNER JOIN orders o
     ON oi.order_id = o.order_id
-
 WHERE o.status <> 'CANCELLED'
-
 GROUP BY cat.category_id, cat.category_name
-
 ORDER BY total_revenue DESC;
 
 
@@ -322,18 +314,12 @@ ORDER BY average_order_value DESC;
 SELECT
     e.employee_id,
     e.employee_name AS employee,
-
     m.employee_name AS manager,
-
     e.department
-
 FROM employees e
-
 LEFT JOIN employees m
     ON e.manager_id = m.employee_id
-
 ORDER BY e.employee_id;
-
 
 -- =====================================================
 -- REPORT 5: FULL LIST OF PRODUCTS AND SUPPLIERS
@@ -365,24 +351,16 @@ ORDER BY record_type, name;
 SELECT
     c.customer_id,
     c.customer_name,
-
     SUM(oi.quantity * oi.unit_price)
         AS total_spending
-
 FROM customers c
-
 INNER JOIN orders o
     ON c.customer_id = o.customer_id
-
 INNER JOIN order_items oi
     ON o.order_id = oi.order_id
-
 WHERE o.status <> 'CANCELLED'
-
 GROUP BY c.customer_id, c.customer_name
-
 ORDER BY total_spending DESC
-
 LIMIT 5;
 
 
@@ -394,19 +372,13 @@ LIMIT 5;
 SELECT
     DATE_FORMAT(o.order_date, '%Y-%m')
         AS sales_month,
-
     SUM(oi.quantity * oi.unit_price)
         AS monthly_revenue
-
 FROM orders o
-
 INNER JOIN order_items oi
     ON o.order_id = oi.order_id
-
 WHERE o.status <> 'CANCELLED'
-
 GROUP BY DATE_FORMAT(o.order_date, '%Y-%m')
-
 ORDER BY sales_month;
 
 
