@@ -185,6 +185,3 @@ SELECT *
 FROM vw_department_complaint_summary
 ORDER BY total_complaints DESC;
 
--- ============================================================
--- END OF DAY 21
--- ============================================================
