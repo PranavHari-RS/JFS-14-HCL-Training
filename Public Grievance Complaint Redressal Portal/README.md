@@ -301,3 +301,82 @@ Verified JOIN operations, GROUP BY and HAVING conditions, aggregate calculations
 
 ### Conclusion
 Successfully implemented five business reports for the Public Grievance Complaint Redressal Portal using SQL JOIN, GROUP BY, HAVING and aggregate functions.
+
+## Day 21 - Business Rule Constraints, Indexes and Reporting View
+
+### Database
+MySQL
+
+### Database Name
+pgcrp_db
+
+### SQL Files
+- schema.sql - Defines database tables and existing constraints.
+- seed.sql - Inserts sample records.
+- day20_business_reports.sql - Contains five business report queries.
+- day21_constraints_indexes_view.sql - Implements additional business-rule constraints, two indexes and one reporting view.
+
+### Business-Rule Constraints
+1. Complaint Status Validation
+2. Complaint Escalation Flag Validation
+3. Complaint Reopened Flag Validation
+4. Field Worker Availability Validation
+5. Non-Negative Active Complaint Count
+6. Unique Citizen and Complaint Combination
+7. One Feedback Record Per Complaint
+8. Feedback Ownership Validation using Composite Foreign Key
+
+### Performance Indexes
+1. idx_complaint_category_status
+2. idx_complaint_worker_status
+
+### Reporting View
+- View Name: vw_department_complaint_summary
+- Department-wise total complaints.
+- Assigned and unassigned complaints.
+- Resolved, in-progress and registered complaints.
+- Escalated complaints.
+- Total feedback records.
+- Average citizen feedback rating.
+
+### SQL Concepts Used
+- CHECK Constraint
+- UNIQUE Constraint
+- FOREIGN KEY Constraint
+- Composite Foreign Key
+- CREATE INDEX
+- Composite Index
+- CREATE OR REPLACE VIEW
+- SELECT
+- CASE WHEN
+- COUNT()
+- SUM()
+- AVG()
+- ROUND()
+- GROUP BY
+- ORDER BY
+- SHOW INDEX
+- SHOW CREATE TABLE
+- SHOW CREATE VIEW
+
+### Tables Used
+1. citizens
+2. admins
+3. field_workers
+4. complaints
+5. complaint_feedback
+
+### Verification
+Successfully executed the Day 21 SQL implementation in MySQL Workbench.
+
+Verified business-rule constraints, complaint status validation, field worker workload validation, feedback ownership, duplicate feedback prevention, both performance indexes and the department-wise reporting view.
+
+### Screenshots
+1. Day21_business-constraints.png
+2. Day21_performance-indexes.png
+3. Day21_reporting-view.png
+
+### Conclusion
+Successfully enhanced the Public Grievance Complaint Redressal Portal database by implementing additional business-rule constraints, two justified performance indexes and one department-wise reporting view.
+
+The implementation improves data integrity, query performance and reporting capabilities of the application.
