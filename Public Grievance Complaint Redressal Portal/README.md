@@ -380,3 +380,109 @@ Verified business-rule constraints, complaint status validation, field worker wo
 Successfully enhanced the Public Grievance Complaint Redressal Portal database by implementing additional business-rule constraints, two justified performance indexes and one department-wise reporting view.
 
 The implementation improves data integrity, query performance and reporting capabilities of the application.
+
+# Day 22 – Database Transactions and Rollback
+
+## Project
+**Public Grievance Complaint Redressal Portal (PGCRP)**
+
+**Training:** HCL JFS-14
+
+## 1. Objective
+
+Implement a database transaction for the project's most critical concurrency-sensitive operation: assigning a field worker to a complaint.
+
+The implementation demonstrates transaction management, row-level locking, COMMIT, ROLLBACK, and database consistency.
+
+## 2. Critical Operation
+
+**Field Worker Assignment**
+
+When an administrator assigns a field worker to a complaint, two database operations must be completed together:
+
+1. Update the complaint with the assigned field worker and change its status.
+2. Increment the field worker's active complaint count.
+
+Both operations must succeed together. If an operation fails, all uncommitted changes must be rolled back.
+
+## 3. Database Tables Used
+
+| Table | Purpose |
+|---|---|
+| `complaints` | Stores complaint details and assigned worker information |
+| `field_workers` | Stores worker availability and active complaint count |
+
+## 4. Implementation Details
+
+The following SQL transaction concepts were implemented:
+
+- `START TRANSACTION` – Begins a transaction.
+- `SELECT ... FOR UPDATE` – Locks selected records to prevent conflicting concurrent updates.
+- `UPDATE` – Modifies complaint and worker records.
+- `COMMIT` – Permanently saves successful changes.
+- `ROLLBACK` – Reverses uncommitted changes.
+
+## 5. Successful Transaction Demonstration
+
+**Test Scenario:**
+
+- Complaint ID: C104
+- Worker ID: W004
+- Department: Sanitation
+
+| Attribute | Before | After |
+|---|---|---|
+| Complaint Status | REGISTERED | IN_PROGRESS |
+| Assigned Worker | NULL | W004 |
+| Active Complaint Count | 1 | 2 |
+
+The transaction successfully updated both records and committed the changes.
+
+## 6. Rollback Demonstration
+
+**Test Scenario:**
+
+- Complaint ID: C108
+- Worker ID: W008
+
+The transaction temporarily updated the complaint and worker records.
+
+A simulated failure was demonstrated by executing `ROLLBACK` instead of `COMMIT`.
+
+**Verified Result:**
+
+| Attribute | Before | After Rollback |
+|---|---|---|
+| Complaint Status | REGISTERED | REGISTERED |
+| Assigned Worker | NULL | NULL |
+| Active Complaint Count | 1 | 1 |
+
+Both records returned to their original state.
+
+## 7. Concurrency Handling
+
+Row-level locking using `SELECT ... FOR UPDATE` was implemented to prevent multiple transactions from simultaneously modifying the same complaint or worker records without coordination.
+
+The worker count is incremented directly in SQL to avoid lost updates caused by reading and writing stale values.
+
+Both tables must use the InnoDB storage engine to support transactional operations and row-level locking.
+
+
+## 8. Concepts Learned
+
+- Database transaction management.
+- ACID properties.
+- Atomicity and consistency.
+- COMMIT and ROLLBACK.
+- Row-level locking.
+- Concurrency control.
+- Prevention of lost updates.
+- Database state verification.
+
+## 9. Conclusion
+
+Successfully implemented a database transaction for the field worker assignment operation in the Public Grievance Complaint Redressal Portal.
+
+The implementation demonstrates how COMMIT saves related database changes together and how ROLLBACK restores the original database state when a transaction is cancelled.
+
+This improves the reliability and consistency of complaint assignment operations in the PGCRP system.
