@@ -16,6 +16,7 @@
     import com.pgcrp.publicgrievancecomplaintredressalportal.model.ComplaintStatus;
     import java.util.Locale;
     import com.pgcrp.publicgrievancecomplaintredressalportal.model.ComplaintResponse;
+    import com.pgcrp.publicgrievancecomplaintredressalportal.comparator.ComplaintPriorityComparator;
     import java.time.Duration;
 
     import java.util.*;
@@ -333,28 +334,7 @@
 
             List<Complaint> complaints =
                     repository.getAllComplaints().stream()
-                            .sorted((c1, c2) -> {
-
-                                String p1 = c1.getPriority();
-                                String p2 = c2.getPriority();
-
-                                int rank1 = p1 == null ? 4 :
-                                        priorityRank.getOrDefault(
-                                                p1.toUpperCase(), 5);
-
-                                int rank2 = p2 == null ? 4 :
-                                        priorityRank.getOrDefault(
-                                                p2.toUpperCase(), 5);
-
-                                int result = Integer.compare(rank1, rank2);
-
-                                if (result != 0) {
-                                    return result;
-                                }
-
-                                return c1.getComplaintId()
-                                        .compareTo(c2.getComplaintId());
-                            })
+                            .sorted(new ComplaintPriorityComparator())
                             .toList();
 
             System.out.println("\n===== PRIORITY SORTED REPORT =====");
@@ -498,7 +478,7 @@
             System.out.println("\n===== SLA COMPLIANCE REPORT =====");
 
             // Display individual complaint SLA details
-            complaints.stream().forEach(complaint -> {
+            complaints.forEach(complaint -> {
 
                 System.out.println("\nComplaint ID: "
                         + complaint.getComplaintId());

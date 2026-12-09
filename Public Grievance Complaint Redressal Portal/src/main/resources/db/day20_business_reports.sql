@@ -95,7 +95,7 @@ GROUP BY
     fw.name,
     fw.department
 
-HAVING COUNT(c.complaint_id) >= 1
+-- HAVING COUNT(c.complaint_id) >= 1
 
 ORDER BY resolved_complaints DESC;
 
@@ -190,7 +190,7 @@ ORDER BY
 -- Calculate average citizen feedback ratings for each
 -- department and identify departments with good ratings.
 --
--- Tables: citizens, complaints, complaint_feedback
+-- Tables: complaints, complaint_feedback
 
 SELECT
     c.category AS department,
@@ -211,12 +211,11 @@ SELECT
 
 FROM complaints c
 
-         INNER JOIN citizens ci
-                    ON c.citizen_id = ci.citizen_id
+         -- INNER JOIN citizens ci ON c.citizen_id = ci.citizen_id
 
          INNER JOIN complaint_feedback cf
                     ON c.complaint_id = cf.complaint_id
-                        AND ci.citizen_id = cf.citizen_id
+                        AND c.citizen_id = cf.citizen_id
 
 GROUP BY c.category
 
