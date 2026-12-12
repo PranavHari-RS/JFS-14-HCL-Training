@@ -52,27 +52,27 @@ INSERT INTO field_workers
 (worker_id, name, email, department, phone_number,
  available, active_complaint_count)
 VALUES
-    ('W001','Ravi','ravi@pgcrp.com','Road','9000000001',TRUE,1),
-    ('W002','Kumar','kumar@pgcrp.com','Water','9000000002',TRUE,1),
-    ('W003','Arun','arun.worker@pgcrp.com','Electricity','9000000003',TRUE,1),
-    ('W004','Bala','bala.worker@pgcrp.com','Sanitation','9000000004',TRUE,1),
-    ('W005','Dinesh','dinesh.worker@pgcrp.com','Road','9000000005',TRUE,1),
-    ('W006','Ganesh','ganesh@pgcrp.com','Water','9000000006',TRUE,1),
-    ('W007','Hari','hari.worker@pgcrp.com','Electricity','9000000007',TRUE,1),
-    ('W008','Jeeva','jeeva@pgcrp.com','Sanitation','9000000008',TRUE,1),
-    ('W009','Karthik','karthik.worker@pgcrp.com','Road','9000000009',TRUE,1),
-    ('W010','Lokesh','lokesh@pgcrp.com','Water','9000000010',TRUE,1),
-    ('W011','Manoj','manoj.worker@pgcrp.com','Electricity','9000000011',TRUE,1),
-    ('W012','Naveen','naveen.worker@pgcrp.com','Sanitation','9000000012',TRUE,1),
-    ('W013','Prakash','prakash.worker@pgcrp.com','Road','9000000013',TRUE,1),
-    ('W014','Rahul','rahul.worker@pgcrp.com','Water','9000000014',TRUE,1),
-    ('W015','Suresh','suresh.worker@pgcrp.com','Electricity','9000000015',TRUE,1),
-    ('W016','Vijay','vijay.worker@pgcrp.com','Sanitation','9000000016',TRUE,1),
-    ('W017','Ajith','ajith.worker@pgcrp.com','Road','9000000017',TRUE,1),
-    ('W018','Mohan','mohan.worker@pgcrp.com','Water','9000000018',TRUE,1),
-    ('W019','Surya','surya.worker@pgcrp.com','Electricity','9000000019',TRUE,1),
-    ('W020','Kavin','kavin.worker@pgcrp.com','Sanitation','9000000020',TRUE,1);
-
+    ('W001','Ravi','ravi@pgcrp.com','Road','9000000001',TRUE,0),
+    ('W002','Kumar','kumar@pgcrp.com','Water','9000000002',TRUE,0),
+    ('W003','Arun','arun.worker@pgcrp.com','Electricity','9000000003',TRUE,0),
+    ('W004','Bala','bala.worker@pgcrp.com','Sanitation','9000000004',TRUE,0),
+    ('W005','Dinesh','dinesh.worker@pgcrp.com','Road','9000000005',TRUE,0),
+    ('W006','Ganesh','ganesh@pgcrp.com','Water','9000000006',TRUE,0),
+    ('W007','Hari','hari.worker@pgcrp.com','Electricity','9000000007',TRUE,0),
+    ('W008','Jeeva','jeeva@pgcrp.com','Sanitation','9000000008',TRUE,0),
+    ('W009','Karthik','karthik.worker@pgcrp.com','Road','9000000009',TRUE,0),
+    ('W010','Lokesh','lokesh@pgcrp.com','Water','9000000010',TRUE,0),
+    ('W011','Manoj','manoj.worker@pgcrp.com','Electricity','9000000011',TRUE,0),
+    ('W012','Naveen','naveen.worker@pgcrp.com','Sanitation','9000000012',TRUE,0),
+    ('W013','Prakash','prakash.worker@pgcrp.com','Road','9000000013',TRUE,0),
+    ('W014','Rahul','rahul.worker@pgcrp.com','Water','9000000014',TRUE,0),
+    ('W015','Suresh','suresh.worker@pgcrp.com','Electricity','9000000015',TRUE,0),
+    ('W016','Vijay','vijay.worker@pgcrp.com','Sanitation','9000000016',TRUE,0),
+    ('W017','Ajith','ajith.worker@pgcrp.com','Road','9000000017',TRUE,0),
+    ('W018','Mohan','mohan.worker@pgcrp.com','Water','9000000018',TRUE,0),
+    ('W019','Surya','surya.worker@pgcrp.com','Electricity','9000000019',TRUE,0),
+    ('W020','Kavin','kavin.worker@pgcrp.com','Sanitation','9000000020',TRUE,0);
+    
 -- ============================================
 -- 4. INSERT 20 COMPLAINTS
 -- ============================================
@@ -102,6 +102,24 @@ VALUES
     ('C118','CIT018','Water','Water supply interruption','Namakkal','REGISTERED','MEDIUM',NULL,FALSE,0,NULL,FALSE),
     ('C119','CIT019','Electricity','Transformer issue','Tiruppur','IN_PROGRESS','HIGH','W019',FALSE,0,NULL,FALSE),
     ('C120','CIT020','Sanitation','Waste disposal issue','Karur','RESOLVED','LOW','W020',FALSE,5,'2026-11-28 16:00:00',FALSE);
+
+-- Update worker active complaint counts
+SET SQL_SAFE_UPDATES = 0;
+
+UPDATE field_workers fw
+LEFT JOIN (
+    SELECT
+        assigned_worker_id,
+        COUNT(*) AS actual_count
+    FROM complaints
+    WHERE status IN ('ASSIGNED', 'IN_PROGRESS')
+      AND assigned_worker_id IS NOT NULL
+    GROUP BY assigned_worker_id
+) ac
+ON fw.worker_id = ac.assigned_worker_id
+SET fw.active_complaint_count = COALESCE(ac.actual_count, 0);
+
+SET SQL_SAFE_UPDATES = 1;
 
 -- ============================================
 -- 5. INSERT 20 COMPLAINT FEEDBACK RECORDS
