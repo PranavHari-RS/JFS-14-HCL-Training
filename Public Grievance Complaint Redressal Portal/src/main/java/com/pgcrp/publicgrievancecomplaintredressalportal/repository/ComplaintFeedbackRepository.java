@@ -4,7 +4,9 @@ import com.pgcrp.publicgrievancecomplaintredressalportal.model.ComplaintFeedback
 
 import java.util.List;
 import java.util.Objects;
+import org.springframework.stereotype.Repository;
 
+@Repository
 public class ComplaintFeedbackRepository
         extends InMemoryRepository<ComplaintFeedback, Long> {
 

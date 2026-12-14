@@ -3,9 +3,11 @@ package com.pgcrp.publicgrievancecomplaintredressalportal.repository;
 import com.pgcrp.publicgrievancecomplaintredressalportal.model.Complaint;
 import java.util.stream.Collectors;
 import com.pgcrp.publicgrievancecomplaintredressalportal.model.ComplaintStatus;
+import org.springframework.stereotype.Repository;
 
 import java.util.*;
 
+@Repository
 public class ComplaintRepository {
 
     private final InMemoryRepository<Complaint, String> repository =

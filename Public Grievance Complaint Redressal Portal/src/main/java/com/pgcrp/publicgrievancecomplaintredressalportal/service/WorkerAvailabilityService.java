@@ -6,7 +6,9 @@ import com.pgcrp.publicgrievancecomplaintredressalportal.model.FieldWorker;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import org.springframework.stereotype.Component;
 
+@Component
 public class WorkerAvailabilityService {
 
     public List<FieldWorker> findAvailableWorkers(

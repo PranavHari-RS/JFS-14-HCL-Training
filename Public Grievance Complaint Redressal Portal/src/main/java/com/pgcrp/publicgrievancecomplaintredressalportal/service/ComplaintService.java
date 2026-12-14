@@ -17,42 +17,47 @@
     import java.util.Locale;
     import com.pgcrp.publicgrievancecomplaintredressalportal.model.ComplaintResponse;
     import com.pgcrp.publicgrievancecomplaintredressalportal.comparator.ComplaintPriorityComparator;
+    import org.springframework.stereotype.Service;
     import java.time.Duration;
 
     import java.util.*;
     
+    @Service
     public class ComplaintService {
 
-        private final WorkerAvailabilityService availabilityService = new WorkerAvailabilityService();
-
-        private final ComplaintRepository repository = new ComplaintRepository();
-
-        private final CitizenRepository citizenRepository = new CitizenRepository();
-
-        private final FieldWorkerRepository fieldWorkerRepository = new FieldWorkerRepository();
+        private final WorkerAvailabilityService availabilityService;
+        private final ComplaintRepository repository;
+        private final CitizenRepository citizenRepository;
+        private final FieldWorkerRepository fieldWorkerRepository;
+        private final ComplaintFeedbackRepository feedbackRepository;
+        private final NotificationTemplate notificationTemplate;
 
         private final Map<String, FieldWorker> workerMap = new HashMap<>();
-
         private final List<FieldWorker> workers = new ArrayList<>();
 
         private int complaintCounter = 1;
-
-        private final ComplaintFeedbackRepository feedbackRepository =
-                new ComplaintFeedbackRepository();
-
         private long feedbackCounter = 1;
 
-        private final NotificationTemplate notificationTemplate = new NotificationTemplate();
 
+        public ComplaintService(
+                WorkerAvailabilityService availabilityService,
+                ComplaintRepository repository,
+                CitizenRepository citizenRepository,
+                FieldWorkerRepository fieldWorkerRepository,
+                ComplaintFeedbackRepository feedbackRepository,
+                NotificationTemplate notificationTemplate) {
 
-        public ComplaintService() {
+            this.availabilityService = availabilityService;
+            this.repository = repository;
+            this.citizenRepository = citizenRepository;
+            this.fieldWorkerRepository = fieldWorkerRepository;
+            this.feedbackRepository = feedbackRepository;
+            this.notificationTemplate = notificationTemplate;
 
             System.out.println("\n===== LOADING CSV SEED DATA =====");
 
             CsvDataLoader.loadComplaints(repository);
-
             CsvDataLoader.loadCitizens(citizenRepository);
-
             CsvDataLoader.loadFieldWorkers(fieldWorkerRepository);
 
             for (FieldWorker worker : fieldWorkerRepository.findAll()) {

@@ -5,10 +5,22 @@ import com.pgcrp.publicgrievancecomplaintredressalportal.strategy.ComplaintRouti
 import com.pgcrp.publicgrievancecomplaintredressalportal.model.ComplaintResponse;
 import java.util.Scanner;
 import java.util.Comparator;
+import org.springframework.stereotype.Component;
+import org.springframework.context.ConfigurableApplicationContext;
 
+@Component
 public class ConsoleMenu {
 
-    private final ComplaintService complaintService = new ComplaintService();
+    private final ComplaintService complaintService;
+    private final ConfigurableApplicationContext applicationContext;
+
+    public ConsoleMenu(
+            ComplaintService complaintService,
+            ConfigurableApplicationContext applicationContext) {
+
+        this.complaintService = complaintService;
+        this.applicationContext = applicationContext;
+    }
 
     public void displayMenu() {
 
@@ -216,8 +228,8 @@ public class ConsoleMenu {
                         break;
 
                     case 9:
-
                         System.out.println("Exiting...");
+                        applicationContext.close();
                         return;
 
                     case 10:

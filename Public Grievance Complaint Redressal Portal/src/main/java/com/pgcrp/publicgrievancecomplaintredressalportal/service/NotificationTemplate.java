@@ -2,7 +2,9 @@
 package com.pgcrp.publicgrievancecomplaintredressalportal.service;
 
 import com.pgcrp.publicgrievancecomplaintredressalportal.model.Complaint;
+import org.springframework.stereotype.Component;
 
+@Component
 public class NotificationTemplate {
 
     public String complaintStatusNotification(Complaint complaint) {
