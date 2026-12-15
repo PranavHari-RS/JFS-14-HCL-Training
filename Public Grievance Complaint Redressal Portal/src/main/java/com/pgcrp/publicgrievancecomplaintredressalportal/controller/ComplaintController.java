@@ -10,6 +10,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import com.pgcrp.publicgrievancecomplaintredressalportal.dto.ComplaintUpdateRequest;
 import com.pgcrp.publicgrievancecomplaintredressalportal.dto.ComplaintStatusUpdateRequest;
+import com.pgcrp.publicgrievancecomplaintredressalportal.dto.ComplaintPatchRequest;
+import com.pgcrp.publicgrievancecomplaintredressalportal.dto.ComplaintFeedbackRequest;
+import com.pgcrp.publicgrievancecomplaintredressalportal.model.ComplaintFeedback;
 
 @RestController
 @RequestMapping("/api/v1/complaints")
@@ -123,6 +126,29 @@ public class ComplaintController {
         return ResponseEntity.ok(response);
     }
 
+    @PatchMapping("/{complaintId}")
+    public ResponseEntity<ComplaintResponseDto> patchComplaint(
+            @PathVariable String complaintId,
+            @RequestBody ComplaintPatchRequest request) {
+
+        Complaint complaint = complaintService.patchComplaint(
+                complaintId,
+                request.description(),
+                request.location(),
+                request.priority()
+        );
+
+        ComplaintResponseDto response = new ComplaintResponseDto(
+                complaint.getComplaintId(), complaint.getCitizenId(),
+                complaint.getCategory(), complaint.getDescription(),
+                complaint.getLocation(), complaint.getStatus(),
+                complaint.getPriority(), complaint.getAssignedWorkerId(),
+                complaint.isEscalated(), complaint.getRating()
+        );
+
+        return ResponseEntity.ok(response);
+    }
+
     @PatchMapping("/{complaintId}/status")
     public ResponseEntity<ComplaintResponseDto> updateComplaintStatus(
             @PathVariable String complaintId,
@@ -150,5 +176,37 @@ public class ComplaintController {
         );
 
         return ResponseEntity.ok(response);
+    }
+    @DeleteMapping("/{complaintId}")
+    public ResponseEntity<Void> deleteComplaint(
+            @PathVariable String complaintId) {
+
+        complaintService.deleteComplaint(complaintId);
+
+        return ResponseEntity.noContent().build();
+    }
+    @PostMapping("/{complaintId}/feedback")
+    public ResponseEntity<String> submitFeedback(
+            @PathVariable String complaintId,
+            @RequestBody ComplaintFeedbackRequest request) {
+
+        complaintService.rateComplaint(
+                complaintId,
+                request.rating(),
+                request.comments()
+        );
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body("Feedback submitted successfully.");
+    }
+
+    @GetMapping("/{complaintId}/feedback")
+    public ResponseEntity<java.util.List<ComplaintFeedback>> getComplaintFeedback(
+            @PathVariable String complaintId) {
+
+        java.util.List<ComplaintFeedback> feedback =
+                complaintService.getComplaintFeedback(complaintId);
+
+        return ResponseEntity.ok(feedback);
     }
 }

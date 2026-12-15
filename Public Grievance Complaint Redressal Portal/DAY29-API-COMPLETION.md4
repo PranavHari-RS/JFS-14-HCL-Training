@@ -1,0 +1,49 @@
+# Day 29 – Complete REST API Development
+
+## Project
+Public Grievance Complaint Redressal Portal (PGCRP)
+
+## Objective
+Completed the REST API endpoints for the Complaint domain module, including CRUD operations, partial updates, and nested resources.
+
+## Implemented Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | /api/v1/complaints | Create complaint |
+| GET | /api/v1/complaints | Retrieve all complaints |
+| GET | /api/v1/complaints/{complaintId} | Retrieve complaint by ID |
+| PUT | /api/v1/complaints/{complaintId} | Fully update complaint |
+| PATCH | /api/v1/complaints/{complaintId} | Partially update complaint |
+| PATCH | /api/v1/complaints/{complaintId}/status | Update complaint status |
+| DELETE | /api/v1/complaints/{complaintId} | Delete complaint |
+| POST | /api/v1/complaints/{complaintId}/feedback | Submit feedback |
+| GET | /api/v1/complaints/{complaintId}/feedback | Retrieve complaint feedback |
+
+## Concepts Practiced
+- REST API design
+- HTTP methods and status codes
+- Spring Boot REST controllers
+- Request and response DTOs
+- CRUD operations
+- PUT vs PATCH
+- Nested REST resources
+- Postman API testing
+- Exception handling
+
+## Testing
+- GET all complaints – Successful
+- GET complaint by ID – Successful
+- POST complaint – Successful
+- PUT complaint – Successful
+- PATCH complaint – Successful
+- PATCH complaint status – Successful
+- DELETE complaint – Successful
+- POST feedback – Successful
+- GET feedback – Successful
+
+## Build Verification
+Maven clean compile – BUILD SUCCESS
+
+## Outcome
+Completed the Complaint domain REST API implementation and verified the main endpoint workflows using Postman.

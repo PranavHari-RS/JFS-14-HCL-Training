@@ -271,6 +271,40 @@
             return complaint;
         }
 
+
+        public Complaint patchComplaint(
+                String complaintId,
+                String description,
+                String location,
+                String priority) {
+
+            Complaint complaint = getComplaintOrThrow(complaintId);
+
+            if (description != null) {
+                Complaint.validateDescription(description);
+                complaint.setDescription(description);
+            }
+
+            if (location != null) {
+                if (location.isBlank()) {
+                    throw new InvalidComplaintException(
+                            "Complaint location cannot be empty.");
+                }
+                complaint.setLocation(location);
+            }
+
+            if (priority != null) {
+                if (priority.isBlank()) {
+                    throw new InvalidComplaintException(
+                            "Complaint priority cannot be empty.");
+                }
+                complaint.setPriority(priority.toUpperCase(Locale.ROOT));
+            }
+
+            return complaint;
+        }
+
+
         public Collection<Complaint> getAllComplaints() {
             return repository.getAllComplaints();
         }
@@ -469,6 +503,13 @@
             System.out.println("Feedback: " + comments);
         }
 
+        public List<ComplaintFeedback> getComplaintFeedback(String complaintId) {
+
+            getComplaintOrThrow(complaintId);
+
+            return feedbackRepository.findByComplaintId(complaintId);
+        }
+
         public void reopenComplaint(String complaintId, String reason) {
 
             Complaint complaint = getComplaintOrThrow(complaintId);
@@ -609,5 +650,10 @@
                     complaint.getStatus(),
                     complaint.getAssignedWorkerId()
             );
+        }
+
+        public void deleteComplaint(String complaintId) {
+            getComplaintOrThrow(complaintId);
+            repository.deleteComplaint(complaintId);
         }
     }
