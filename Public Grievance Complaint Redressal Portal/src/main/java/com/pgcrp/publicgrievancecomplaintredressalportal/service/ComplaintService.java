@@ -19,6 +19,7 @@
     import com.pgcrp.publicgrievancecomplaintredressalportal.comparator.ComplaintPriorityComparator;
     import org.springframework.stereotype.Service;
     import java.time.Duration;
+    import java.util.Collection;
 
     import java.util.*;
     
@@ -141,7 +142,22 @@
         public void fileComplaint(String citizenId, String category,
                                   String description, String location) {
 
+            fileComplaint(citizenId, category, description, location, "NORMAL");
+        }
+
+        public Complaint fileComplaint(String citizenId, String category,
+                                       String description, String location,
+                                       String priority) {
+
             Complaint.validateDescription(description);
+
+            if (citizenId == null || citizenId.isBlank()
+                    || category == null || category.isBlank()
+                    || location == null || location.isBlank()) {
+
+                throw new InvalidComplaintException(
+                        "Citizen ID, category and location are required.");
+            }
 
             String complaintId = String.format("C%03d", complaintCounter);
 
@@ -153,22 +169,22 @@
             complaint.setDescription(description);
             complaint.setLocation(location);
             complaint.setStatus(ComplaintStatus.REGISTERED);
-            complaint.setPriority("NORMAL");
+            complaint.setPriority(
+                    priority == null || priority.isBlank()
+                            ? "NORMAL" : priority.toUpperCase(Locale.ROOT)
+            );
             complaint.setCreatedAt(LocalDateTime.now());
 
             boolean saved = repository.saveComplaint(complaintId, complaint);
 
-            if (saved) {
-
-                complaintCounter++;
-
-                System.out.println("Complaint filed successfully!");
-                System.out.println("Complaint ID: " + complaintId);
-                System.out.println("Status: REGISTERED");
-
-            } else {
-                System.out.println("Duplicate complaint ID!");
+            if (!saved) {
+                throw new InvalidComplaintException(
+                        "Unable to save complaint.");
             }
+
+            complaintCounter++;
+
+            return complaint;
         }
 
         public void routeComplaint() {
@@ -222,6 +238,41 @@
             System.out.println("Complaint ID: " + complaintId);
             System.out.println("Worker ID: " + worker.getWorkerId());
             System.out.println("Status: ASSIGNED");
+        }
+
+        public Complaint getComplaintById(String complaintId) {
+            return getComplaintOrThrow(complaintId);
+        }
+
+        public Complaint updateComplaint(
+                String complaintId,
+                String description,
+                String location,
+                String priority) {
+
+            Complaint complaint = getComplaintOrThrow(complaintId);
+
+            Complaint.validateDescription(description);
+
+            if (location == null || location.isBlank()) {
+                throw new InvalidComplaintException(
+                        "Complaint location cannot be empty.");
+            }
+
+            if (priority == null || priority.isBlank()) {
+                throw new InvalidComplaintException(
+                        "Complaint priority cannot be empty.");
+            }
+
+            complaint.setDescription(description);
+            complaint.setLocation(location);
+            complaint.setPriority(priority.toUpperCase(Locale.ROOT));
+
+            return complaint;
+        }
+
+        public Collection<Complaint> getAllComplaints() {
+            return repository.getAllComplaints();
         }
 
         private Complaint getComplaintOrThrow(String complaintId) {
