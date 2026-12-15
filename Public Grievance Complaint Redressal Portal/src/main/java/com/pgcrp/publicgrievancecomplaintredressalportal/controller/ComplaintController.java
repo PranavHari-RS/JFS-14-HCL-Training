@@ -13,6 +13,7 @@ import com.pgcrp.publicgrievancecomplaintredressalportal.dto.ComplaintStatusUpda
 import com.pgcrp.publicgrievancecomplaintredressalportal.dto.ComplaintPatchRequest;
 import com.pgcrp.publicgrievancecomplaintredressalportal.dto.ComplaintFeedbackRequest;
 import com.pgcrp.publicgrievancecomplaintredressalportal.model.ComplaintFeedback;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/v1/complaints")
@@ -26,7 +27,7 @@ public class ComplaintController {
 
     @PostMapping
     public ResponseEntity<ComplaintResponseDto> fileComplaint(
-            @RequestBody ComplaintRequest request) {
+            @RequestBody @Valid ComplaintRequest request) {
 
         Complaint complaint = complaintService.fileComplaint(
                 request.citizenId(),
@@ -101,7 +102,7 @@ public class ComplaintController {
     @PutMapping("/{complaintId}")
     public ResponseEntity<ComplaintResponseDto> updateComplaint(
             @PathVariable String complaintId,
-            @RequestBody ComplaintUpdateRequest request) {
+            @RequestBody @Valid ComplaintUpdateRequest request) {
 
         Complaint complaint = complaintService.updateComplaint(
                 complaintId,
@@ -129,7 +130,7 @@ public class ComplaintController {
     @PatchMapping("/{complaintId}")
     public ResponseEntity<ComplaintResponseDto> patchComplaint(
             @PathVariable String complaintId,
-            @RequestBody ComplaintPatchRequest request) {
+            @RequestBody @Valid ComplaintPatchRequest request) {
 
         Complaint complaint = complaintService.patchComplaint(
                 complaintId,
@@ -152,7 +153,7 @@ public class ComplaintController {
     @PatchMapping("/{complaintId}/status")
     public ResponseEntity<ComplaintResponseDto> updateComplaintStatus(
             @PathVariable String complaintId,
-            @RequestBody ComplaintStatusUpdateRequest request) {
+            @RequestBody @Valid ComplaintStatusUpdateRequest request) {
 
         complaintService.updateComplaintStatus(
                 complaintId,
@@ -188,7 +189,7 @@ public class ComplaintController {
     @PostMapping("/{complaintId}/feedback")
     public ResponseEntity<String> submitFeedback(
             @PathVariable String complaintId,
-            @RequestBody ComplaintFeedbackRequest request) {
+            @RequestBody @Valid ComplaintFeedbackRequest request) {
 
         complaintService.rateComplaint(
                 complaintId,
