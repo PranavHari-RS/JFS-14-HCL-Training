@@ -7,6 +7,13 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+
 import java.net.URI;
 import java.util.List;
 import java.util.Map;
@@ -14,6 +21,37 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    @Operation(
+            summary = "Handle validation errors",
+            description = "Returns structured error details when request validation fails."
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Request validation failed",
+                    content = @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class),
+                            examples = @ExampleObject(
+                                    name = "Validation Error",
+                                    value = """
+                                        {
+                                          "type": "about:blank",
+                                          "title": "Validation Failed",
+                                          "status": 400,
+                                          "detail": "One or more fields contain validation errors",
+                                          "fieldErrors": [
+                                            {
+                                              "field": "title",
+                                              "message": "Title is required"
+                                            }
+                                          ]
+                                        }
+                                        """
+                            )
+                    )
+            )
+    })
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ProblemDetail handleValidationException(
             MethodArgumentNotValidException exception) {

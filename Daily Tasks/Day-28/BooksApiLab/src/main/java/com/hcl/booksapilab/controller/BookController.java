@@ -14,6 +14,18 @@ import org.springframework.web.bind.annotation.*;
 import java.net.URI;
 import java.util.List;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.media.Schema;
+import org.springframework.http.MediaType;
+
+@Tag(name = "Books", description = "APIs for managing book records")
 @RestController
 @RequestMapping("/api/books")
 public class BookController {
@@ -35,10 +47,80 @@ public class BookController {
         );
     }
 
+
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "201",
+                    description = "Book created successfully",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = BookResponseDto.class),
+                            examples = @ExampleObject(
+                                    name = "Created Book",
+                                    value = """
+                                        {
+                                          "id": 1,
+                                          "title": "Clean Code",
+                                          "author": "Robert C. Martin",
+                                          "price": 599.00,
+                                          "isbn": "9780132350884"
+                                        }
+                                        """
+                            )
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Book validation failed",
+                    content = @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(
+                                    implementation = org.springframework.http.ProblemDetail.class
+                            ),
+                            examples = @ExampleObject(
+                                    name = "Validation Error",
+                                    value = """
+                                        {
+                                          "type": "about:blank",
+                                          "title": "Validation Failed",
+                                          "status": 400,
+                                          "detail": "One or more fields contain validation errors",
+                                          "fieldErrors": [
+                                            {
+                                              "field": "title",
+                                              "message": "Title is required"
+                                            }
+                                          ]
+                                        }
+                                        """
+                            )
+                    )
+            )
+    })
+
     // CREATE BOOK
     @PostMapping
     public ResponseEntity<BookResponseDto> addBook(
-            @Valid @RequestBody BookRequestDto request) {
+            @Valid
+            @io.swagger.v3.oas.annotations.parameters.RequestBody(
+                    description = "Book details to create",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = BookRequestDto.class),
+                            examples = @ExampleObject(
+                                    name = "New Book",
+                                    value = """
+                                {
+                                  "title": "Clean Code",
+                                  "author": "Robert C. Martin",
+                                  "price": 599.00,
+                                  "isbn": "9780132350884"
+                                }
+                                """
+                            )
+                    )
+            )
+            @RequestBody BookRequestDto request) {
 
         Book book = new Book(
                 null,
@@ -58,6 +140,44 @@ public class BookController {
     }
 
     // GET ALL BOOKS
+
+    @Operation(
+            summary = "Get all books",
+            description = "Retrieves all available books. Returns an empty array if no books exist."
+    )
+    @ApiResponse(
+            responseCode = "200",
+            description = "Books retrieved successfully",
+            content = @Content(
+                    mediaType = MediaType.APPLICATION_JSON_VALUE,
+                    schema = @Schema(
+                            implementation = BookResponseDto.class,
+                            type = "array"
+                    ),
+                    examples = @ExampleObject(
+                            name = "Book List",
+                            value = """
+                                [
+                                  {
+                                    "id": 1,
+                                    "title": "Clean Code",
+                                    "author": "Robert C. Martin",
+                                    "price": 599.00,
+                                    "isbn": "9780132350884"
+                                  },
+                                  {
+                                    "id": 2,
+                                    "title": "Effective Java",
+                                    "author": "Joshua Bloch",
+                                    "price": 699.00,
+                                    "isbn": "9780134685991"
+                                  }
+                                ]
+                                """
+                    )
+            )
+    )
+
     @GetMapping
     public ResponseEntity<List<BookResponseDto>> getAllBooks() {
 
@@ -70,8 +190,32 @@ public class BookController {
     }
 
     // GET BOOK BY ID
+
+    @Operation(
+            summary = "Get a book by ID",
+            description = "Retrieves a particular book using its unique ID."
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Book found successfully",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = BookResponseDto.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "No book exists with the supplied ID"
+            )
+    })
     @GetMapping("/{id}")
     public ResponseEntity<BookResponseDto> getBookById(
+            @Parameter(
+                    description = "Unique ID of the book",
+                    example = "1",
+                    required = true
+            )
             @PathVariable Long id) {
 
         return bookService.getBookById(id)
@@ -81,10 +225,47 @@ public class BookController {
     }
 
     // UPDATE BOOK
+
+    @Operation(
+            summary = "Update a book",
+            description = "Replaces all details of an existing book using its ID."
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Book updated successfully",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = BookResponseDto.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Book validation failed"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Book not found"
+            )
+    })
     @PutMapping("/{id}")
     public ResponseEntity<BookResponseDto> updateBook(
+            @Parameter(
+                    description = "Unique ID of the book to update",
+                    example = "1",
+                    required = true
+            )
             @PathVariable Long id,
-            @Valid @RequestBody BookRequestDto request) {
+
+            @Valid
+            @io.swagger.v3.oas.annotations.parameters.RequestBody(
+                    description = "Complete replacement details for the book",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = BookRequestDto.class)
+                    )
+            )
+            @RequestBody BookRequestDto request) {
 
         Book updatedBook = new Book(
                 id,
@@ -101,10 +282,66 @@ public class BookController {
     }
 
     // PARTIAL UPDATE BOOK
+    @Operation(
+            summary = "Partially update a book",
+            description = "Updates only the fields supplied in the request. Other existing fields remain unchanged."
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Book partially updated successfully",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = BookResponseDto.class),
+                            examples = @ExampleObject(
+                                    name = "Updated Book",
+                                    value = """
+                                        {
+                                          "id": 1,
+                                          "title": "Clean Code",
+                                          "author": "Robert C. Martin",
+                                          "price": 799.00,
+                                          "isbn": "9780132350884"
+                                        }
+                                        """
+                            )
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid book details"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Book not found"
+            )
+    })
     @PatchMapping("/{id}")
     public ResponseEntity<BookResponseDto> patchBook(
+            @Parameter(
+                    description = "Unique ID of the book to update",
+                    example = "1",
+                    required = true
+            )
             @PathVariable Long id,
-            @Valid @RequestBody BookPatchRequestDto request) {
+
+            @Valid
+            @io.swagger.v3.oas.annotations.parameters.RequestBody(
+                    description = "Only the fields that need to be updated",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = BookPatchRequestDto.class),
+                            examples = @ExampleObject(
+                                    name = "Partial Update Request",
+                                    value = """
+                                        {
+                                          "price": 799.00
+                                        }
+                                        """
+                            )
+                    )
+            )
+            @RequestBody BookPatchRequestDto request) {
 
         Book updatedFields = new Book();
 
@@ -120,8 +357,28 @@ public class BookController {
     }
 
     // DELETE BOOK
+    @Operation(
+            summary = "Delete a book",
+            description = "Deletes an existing book using its unique ID."
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "204",
+                    description = "Book deleted successfully. No response body is returned."
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "No book exists with the supplied ID."
+            )
+    })
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteBook(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteBook(
+            @Parameter(
+            description = "Unique ID of the book to delete",
+            example = "1",
+            required = true
+    )
+            @PathVariable Long id) {
 
         boolean deleted = bookService.deleteBook(id);
 
@@ -133,9 +390,53 @@ public class BookController {
     }
 
     // SEARCH BOOKS
+    @Operation(
+            summary = "Search books",
+            description = "Searches books by title or author. At least one parameter must be provided. If both are provided, title takes priority."
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Search completed successfully",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(
+                                    implementation = BookResponseDto.class,
+                                    type = "array"
+                            ),
+                            examples = @ExampleObject(
+                                    name = "Search Results",
+                                    value = """
+                                        [
+                                          {
+                                            "id": 1,
+                                            "title": "Clean Code",
+                                            "author": "Robert C. Martin",
+                                            "price": 599.00,
+                                            "isbn": "9780132350884"
+                                          }
+                                        ]
+                                        """
+                            )
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "No valid search parameter provided"
+            )
+    })
     @GetMapping("/search")
     public ResponseEntity<List<BookResponseDto>> searchBooks(
+            @Parameter(
+                    description = "Book title to search for",
+                    example = "Clean Code"
+            )
             @RequestParam(required = false) String title,
+
+            @Parameter(
+                    description = "Author name to search for",
+                    example = "Robert C. Martin"
+            )
             @RequestParam(required = false) String author) {
 
         List<Book> results;

@@ -1,12 +1,23 @@
 
 package com.hcl.booksapilab.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 public class BookResponseDto {
 
+    @Schema(description = "Unique book ID", example = "1")
     private Long id;
+
+    @Schema(description = "Book title", example = "Clean Code")
     private String title;
+
+    @Schema(description = "Book author", example = "Robert C. Martin")
     private String author;
+
+    @Schema(description = "Book price", example = "599.00")
     private Double price;
+
+    @Schema(description = "Book ISBN", example = "9780132350884")
     private String isbn;
 
     public BookResponseDto() {
