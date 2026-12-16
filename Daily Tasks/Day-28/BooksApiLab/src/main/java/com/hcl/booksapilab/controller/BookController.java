@@ -60,6 +60,18 @@ public class BookController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+
+    // PARTIAL UPDATE BOOK (PATCH)
+    @PatchMapping("/{id}")
+    public ResponseEntity<Book> patchBook(
+            @PathVariable Long id,
+            @RequestBody Book book) {
+
+        return bookService.patchBook(id, book)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
     // DELETE BOOK
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteBook(@PathVariable Long id) {

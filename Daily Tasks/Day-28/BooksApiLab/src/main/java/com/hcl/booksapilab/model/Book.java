@@ -1,17 +1,20 @@
 
 package com.hcl.booksapilab.model;
 
+import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlRootElement;
+
+@JacksonXmlRootElement(localName = "Book")
 public class Book {
 
     private Long id;
     private String title;
     private String author;
-    private double price;
+    private Double price;
 
     public Book() {
     }
 
-    public Book(Long id, String title, String author, double price) {
+    public Book(Long id, String title, String author, Double price) {
         this.id = id;
         this.title = title;
         this.author = author;
@@ -42,11 +45,11 @@ public class Book {
         this.author = author;
     }
 
-    public double getPrice() {
+    public Double getPrice() {
         return price;
     }
 
-    public void setPrice(double price) {
+    public void setPrice(Double price) {
         this.price = price;
     }
 }

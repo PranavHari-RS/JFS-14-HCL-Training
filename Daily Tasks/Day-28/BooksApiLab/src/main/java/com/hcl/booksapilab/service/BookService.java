@@ -58,6 +58,34 @@ public class BookService {
         return Optional.empty();
     }
 
+
+    // PARTIAL UPDATE (PATCH)
+    public Optional<Book> patchBook(Long id, Book updatedFields) {
+
+        Optional<Book> existingBook = getBookById(id);
+
+        if (existingBook.isPresent()) {
+
+            Book book = existingBook.get();
+
+            if (updatedFields.getTitle() != null) {
+                book.setTitle(updatedFields.getTitle());
+            }
+
+            if (updatedFields.getAuthor() != null) {
+                book.setAuthor(updatedFields.getAuthor());
+            }
+
+            if (updatedFields.getPrice() != null) {
+                book.setPrice(updatedFields.getPrice());
+            }
+
+            return Optional.of(book);
+        }
+
+        return Optional.empty();
+    }
+
     // DELETE
     public boolean deleteBook(Long id) {
 
