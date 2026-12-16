@@ -1,9 +1,13 @@
 
 package com.hcl.booksapilab.controller;
 
+import com.hcl.booksapilab.dto.BookRequestDto;
+import com.hcl.booksapilab.dto.BookResponseDto;
+import com.hcl.booksapilab.dto.BookPatchRequestDto;
 import com.hcl.booksapilab.model.Book;
 import com.hcl.booksapilab.service.BookService;
 
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,9 +24,29 @@ public class BookController {
         this.bookService = bookService;
     }
 
+    // Convert model to response DTO
+    private BookResponseDto toResponse(Book book) {
+        return new BookResponseDto(
+                book.getId(),
+                book.getTitle(),
+                book.getAuthor(),
+                book.getPrice(),
+                book.getIsbn()
+        );
+    }
+
     // CREATE BOOK
     @PostMapping
-    public ResponseEntity<Book> addBook(@RequestBody Book book) {
+    public ResponseEntity<BookResponseDto> addBook(
+            @Valid @RequestBody BookRequestDto request) {
+
+        Book book = new Book(
+                null,
+                request.getTitle(),
+                request.getAuthor(),
+                request.getPrice(),
+                request.getIsbn()
+        );
 
         Book savedBook = bookService.addBook(book);
 
@@ -30,44 +54,67 @@ public class BookController {
 
         return ResponseEntity
                 .created(location)
-                .body(savedBook);
+                .body(toResponse(savedBook));
     }
 
     // GET ALL BOOKS
     @GetMapping
-    public ResponseEntity<List<Book>> getAllBooks() {
+    public ResponseEntity<List<BookResponseDto>> getAllBooks() {
 
-        return ResponseEntity.ok(bookService.getAllBooks());
+        List<BookResponseDto> books = bookService.getAllBooks()
+                .stream()
+                .map(this::toResponse)
+                .toList();
+
+        return ResponseEntity.ok(books);
     }
 
     // GET BOOK BY ID
     @GetMapping("/{id}")
-    public ResponseEntity<Book> getBookById(@PathVariable Long id) {
+    public ResponseEntity<BookResponseDto> getBookById(
+            @PathVariable Long id) {
 
         return bookService.getBookById(id)
+                .map(this::toResponse)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
     // UPDATE BOOK
     @PutMapping("/{id}")
-    public ResponseEntity<Book> updateBook(
+    public ResponseEntity<BookResponseDto> updateBook(
             @PathVariable Long id,
-            @RequestBody Book book) {
+            @Valid @RequestBody BookRequestDto request) {
 
-        return bookService.updateBook(id, book)
+        Book updatedBook = new Book(
+                id,
+                request.getTitle(),
+                request.getAuthor(),
+                request.getPrice(),
+                request.getIsbn()
+        );
+
+        return bookService.updateBook(id, updatedBook)
+                .map(this::toResponse)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
-
-    // PARTIAL UPDATE BOOK (PATCH)
+    // PARTIAL UPDATE BOOK
     @PatchMapping("/{id}")
-    public ResponseEntity<Book> patchBook(
+    public ResponseEntity<BookResponseDto> patchBook(
             @PathVariable Long id,
-            @RequestBody Book book) {
+            @Valid @RequestBody BookPatchRequestDto request) {
 
-        return bookService.patchBook(id, book)
+        Book updatedFields = new Book();
+
+        updatedFields.setTitle(request.getTitle());
+        updatedFields.setAuthor(request.getAuthor());
+        updatedFields.setPrice(request.getPrice());
+        updatedFields.setIsbn(request.getIsbn());
+
+        return bookService.patchBook(id, updatedFields)
+                .map(this::toResponse)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
@@ -87,18 +134,24 @@ public class BookController {
 
     // SEARCH BOOKS
     @GetMapping("/search")
-    public ResponseEntity<List<Book>> searchBooks(
+    public ResponseEntity<List<BookResponseDto>> searchBooks(
             @RequestParam(required = false) String title,
             @RequestParam(required = false) String author) {
 
+        List<Book> results;
+
         if (title != null && !title.isBlank()) {
-            return ResponseEntity.ok(bookService.searchByTitle(title));
+            results = bookService.searchByTitle(title);
+        } else if (author != null && !author.isBlank()) {
+            results = bookService.searchByAuthor(author);
+        } else {
+            return ResponseEntity.badRequest().build();
         }
 
-        if (author != null && !author.isBlank()) {
-            return ResponseEntity.ok(bookService.searchByAuthor(author));
-        }
+        List<BookResponseDto> response = results.stream()
+                .map(this::toResponse)
+                .toList();
 
-        return ResponseEntity.badRequest().build();
+        return ResponseEntity.ok(response);
     }
 }

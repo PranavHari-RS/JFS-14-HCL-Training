@@ -51,6 +51,7 @@ public class BookService {
             book.setTitle(updatedBook.getTitle());
             book.setAuthor(updatedBook.getAuthor());
             book.setPrice(updatedBook.getPrice());
+            book.setIsbn(updatedBook.getIsbn());
 
             return Optional.of(book);
         }
@@ -78,6 +79,10 @@ public class BookService {
 
             if (updatedFields.getPrice() != null) {
                 book.setPrice(updatedFields.getPrice());
+            }
+
+            if (updatedFields.getIsbn() != null) {
+                book.setIsbn(updatedFields.getIsbn());
             }
 
             return Optional.of(book);
