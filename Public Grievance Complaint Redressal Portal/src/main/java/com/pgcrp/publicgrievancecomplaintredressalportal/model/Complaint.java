@@ -1,56 +1,112 @@
+
 package com.pgcrp.publicgrievancecomplaintredressalportal.model;
 
 import com.pgcrp.publicgrievancecomplaintredressalportal.common.BaseEntity;
-import com.pgcrp.publicgrievancecomplaintredressalportal.exception.InvalidComplaintException;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
 import java.time.LocalDateTime;
 
-public class Complaint extends BaseEntity{
+@Entity
+@Table(name = "complaints")
+public class Complaint extends BaseEntity {
 
+    @Id
+    @Column(name = "complaint_id", length = 20, nullable = false)
     private String complaintId;
+
+    @Column(name = "citizen_id", length = 20, nullable = false)
     private String citizenId;
+
+    @Column(name = "category", length = 50, nullable = false)
     private String category;
+
+    @Column(name = "description", nullable = false, columnDefinition = "TEXT")
     private String description;
+
+    @Column(name = "location", length = 255, nullable = false)
     private String location;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", length = 30, nullable = false)
     private ComplaintStatus status;
+
+    @Column(name = "priority", length = 20, nullable = false)
     private String priority;
+
+    @Column(name = "assigned_worker_id", length = 20)
     private String assignedWorkerId;
+
+    @Column(name = "escalated")
     private boolean escalated;
+
+    @Column(name = "rating")
     private int rating;
+
+    @Column(name = "resolved_at")
     private LocalDateTime resolvedAt;
+
+    @Column(name = "reopened")
     private boolean reopened;
+
 
     public Complaint() {
     }
 
-    public boolean isReopened() {
-        return reopened;
-    }
-
-    public void setReopened(boolean reopened) {
-        this.reopened = reopened;
-    }
     public Complaint(String complaintId, String citizenId, String category,
                      String description, String location, ComplaintStatus status,
-                     String priority, String assignedWorkerId,
-                     boolean escalated, int rating) {
+                     String priority, String assignedWorkerId) {
+
         this.complaintId = complaintId;
         this.citizenId = citizenId;
         this.category = category;
-        this.description = description;
+        this.description = validateDescription(description);
         this.location = location;
         this.status = status;
         this.priority = priority;
         this.assignedWorkerId = assignedWorkerId;
+        this.escalated = false;
+        this.rating = 0;
+        this.reopened = false;
+    }
+
+    public Complaint(String complaintId, String citizenId, String category,
+                     String description, String location, ComplaintStatus status,
+                     String priority, String assignedWorkerId,
+                     boolean escalated, int rating) {
+
+        this(
+                complaintId,
+                citizenId,
+                category,
+                description,
+                location,
+                status,
+                priority,
+                assignedWorkerId
+        );
+
         this.escalated = escalated;
         this.rating = rating;
     }
 
-    public LocalDateTime getResolvedAt() {
-        return resolvedAt;
-    }
 
-    public void setResolvedAt(LocalDateTime resolvedAt) {
-        this.resolvedAt = resolvedAt;
+    public static String validateDescription(String description) {
+        if (description == null || description.isBlank()) {
+            throw new IllegalArgumentException("Description cannot be empty.");
+        }
+
+        if (description.length() < 10) {
+            throw new IllegalArgumentException(
+                    "Description must be at least 10 characters long."
+            );
+        }
+
+        return description;
     }
 
     public String getComplaintId() {
@@ -82,7 +138,7 @@ public class Complaint extends BaseEntity{
     }
 
     public void setDescription(String description) {
-        this.description = description;
+        this.description = validateDescription(description);
     }
 
     public String getLocation() {
@@ -133,13 +189,20 @@ public class Complaint extends BaseEntity{
         this.rating = rating;
     }
 
+    public LocalDateTime getResolvedAt() {
+        return resolvedAt;
+    }
 
-    public static void validateDescription(String description) {
-        if (description == null || description.isBlank()) {
-            throw new InvalidComplaintException(
-                    "Complaint description cannot be empty."
-            );
-        }
+    public void setResolvedAt(LocalDateTime resolvedAt) {
+        this.resolvedAt = resolvedAt;
+    }
+
+    public boolean isReopened() {
+        return reopened;
+    }
+
+    public void setReopened(boolean reopened) {
+        this.reopened = reopened;
     }
 
     @Override
@@ -150,11 +213,13 @@ public class Complaint extends BaseEntity{
                 ", category='" + category + '\'' +
                 ", description='" + description + '\'' +
                 ", location='" + location + '\'' +
-                ", status='" + status + '\'' +
+                ", status=" + status +
                 ", priority='" + priority + '\'' +
                 ", assignedWorkerId='" + assignedWorkerId + '\'' +
                 ", escalated=" + escalated +
                 ", rating=" + rating +
+                ", resolvedAt=" + resolvedAt +
+                ", reopened=" + reopened +
                 '}';
     }
 }

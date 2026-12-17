@@ -1,66 +1,18 @@
+
 package com.pgcrp.publicgrievancecomplaintredressalportal.sampledata;
 
-import com.pgcrp.publicgrievancecomplaintredressalportal.model.*;
-import com.pgcrp.publicgrievancecomplaintredressalportal.repository.*;
-import java.time.LocalDateTime;
-import java.io.*;
+import com.pgcrp.publicgrievancecomplaintredressalportal.model.Citizen;
+import com.pgcrp.publicgrievancecomplaintredressalportal.model.FieldWorker;
+import com.pgcrp.publicgrievancecomplaintredressalportal.repository.CitizenRepository;
+import com.pgcrp.publicgrievancecomplaintredressalportal.repository.FieldWorkerRepository;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 
 public class CsvDataLoader {
-
-    public static void loadComplaints(ComplaintRepository repository) {
-
-        try (BufferedReader reader = getReader("data/complaints.csv")) {
-
-            reader.readLine();
-
-            String line;
-
-            while ((line = reader.readLine()) != null) {
-
-                if (line.isBlank()) {
-                    continue;
-                }
-
-                String[] data = line.split(",", -1);
-
-                if (data.length != 11) {
-                    throw new IllegalArgumentException(
-                            "Invalid complaint CSV row: " + line
-                    );
-                }
-
-                Complaint complaint = new Complaint(
-                        data[0].trim(),
-                        data[1].trim(),
-                        data[2].trim(),
-                        data[3].trim(),
-                        data[4].trim(),
-                        ComplaintStatus.valueOf(data[5].trim().toUpperCase()),
-                        data[6].trim(),
-                        data[7].trim(),
-                        Boolean.parseBoolean(data[8].trim()),
-                        Integer.parseInt(data[9].trim())
-                );
-
-                complaint.setCreatedAt(
-                        LocalDateTime.parse(data[10].trim())
-                );
-
-                repository.saveComplaint(
-                        complaint.getComplaintId(),
-                        complaint
-                );
-            }
-
-            System.out.println("Complaints loaded successfully.");
-
-        } catch (IOException e) {
-            throw new IllegalStateException(
-                    "Failed to load complaints.csv", e
-            );
-        }
-    }
 
     public static void loadCitizens(CitizenRepository repository) {
 
