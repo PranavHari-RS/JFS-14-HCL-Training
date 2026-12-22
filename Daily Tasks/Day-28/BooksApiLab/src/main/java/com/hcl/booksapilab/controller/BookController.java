@@ -10,6 +10,7 @@ import com.hcl.booksapilab.service.BookService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.net.URI;
 import java.util.List;
@@ -454,5 +455,15 @@ public class BookController {
                 .toList();
 
         return ResponseEntity.ok(response);
+    }
+
+    // CUSTOM JPQL SEARCH
+    @GetMapping("/search/custom")
+    public ResponseEntity<List<Book>> searchBooksCustom(
+            @RequestParam String keyword) {
+
+        List<Book> books = bookService.searchBooks(keyword);
+
+        return ResponseEntity.ok(books);
     }
 }

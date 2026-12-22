@@ -2,72 +2,59 @@
 package com.hcl.booksapilab.service;
 
 import com.hcl.booksapilab.model.Book;
+import com.hcl.booksapilab.repository.BookRepository;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 @Service
 public class BookService {
 
-    private final List<Book> books = new ArrayList<>();
+    private final BookRepository bookRepository;
 
-    private Long nextId = 1L;
+    public BookService(BookRepository bookRepository) {
+        this.bookRepository = bookRepository;
+    }
+
+    // CUSTOM JPQL SEARCH
+    public List<Book> searchBooks(String keyword) {
+        return bookRepository.searchBooks(keyword);
+    }
 
     // CREATE
     public Book addBook(Book book) {
-
-        book.setId(nextId++);
-
-        books.add(book);
-
-        return book;
+        book.setId(null);
+        return bookRepository.save(book);
     }
 
     // READ ALL
     public List<Book> getAllBooks() {
-
-        return books;
+        return bookRepository.findAll();
     }
 
     // READ BY ID
     public Optional<Book> getBookById(Long id) {
-
-        return books.stream()
-                .filter(book -> book.getId().equals(id))
-                .findFirst();
+        return bookRepository.findById(id);
     }
 
     // UPDATE
     public Optional<Book> updateBook(Long id, Book updatedBook) {
 
-        Optional<Book> existingBook = getBookById(id);
-
-        if (existingBook.isPresent()) {
-
-            Book book = existingBook.get();
-
+        return bookRepository.findById(id).map(book -> {
             book.setTitle(updatedBook.getTitle());
             book.setAuthor(updatedBook.getAuthor());
             book.setPrice(updatedBook.getPrice());
             book.setIsbn(updatedBook.getIsbn());
 
-            return Optional.of(book);
-        }
-
-        return Optional.empty();
+            return bookRepository.save(book);
+        });
     }
-
 
     // PARTIAL UPDATE (PATCH)
     public Optional<Book> patchBook(Long id, Book updatedFields) {
 
-        Optional<Book> existingBook = getBookById(id);
-
-        if (existingBook.isPresent()) {
-
-            Book book = existingBook.get();
+        return bookRepository.findById(id).map(book -> {
 
             if (updatedFields.getTitle() != null) {
                 book.setTitle(updatedFields.getTitle());
@@ -85,35 +72,28 @@ public class BookService {
                 book.setIsbn(updatedFields.getIsbn());
             }
 
-            return Optional.of(book);
-        }
-
-        return Optional.empty();
+            return bookRepository.save(book);
+        });
     }
 
     // DELETE
     public boolean deleteBook(Long id) {
 
-        return books.removeIf(book -> book.getId().equals(id));
+        if (!bookRepository.existsById(id)) {
+            return false;
+        }
+
+        bookRepository.deleteById(id);
+        return true;
     }
 
     // SEARCH BY TITLE
     public List<Book> searchByTitle(String title) {
-
-        return books.stream()
-                .filter(book -> book.getTitle()
-                        .toLowerCase()
-                        .contains(title.toLowerCase()))
-                .toList();
+        return bookRepository.findByTitleContainingIgnoreCase(title);
     }
 
     // SEARCH BY AUTHOR
     public List<Book> searchByAuthor(String author) {
-
-        return books.stream()
-                .filter(book -> book.getAuthor()
-                        .toLowerCase()
-                        .contains(author.toLowerCase()))
-                .toList();
+        return bookRepository.findByAuthorContainingIgnoreCase(author);
     }
 }

@@ -2,20 +2,32 @@
 package com.hcl.booksapilab.model;
 
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlRootElement;
+import jakarta.persistence.*;
 
+@Entity
+@Table(name = "books")
 @JacksonXmlRootElement(localName = "Book")
 public class Book {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(nullable = false)
     private String title;
+
+    @Column(nullable = false)
     private String author;
+
+    @Column(nullable = false)
     private Double price;
+
+    @Column(unique = true, length = 20)
     private String isbn;
 
     public Book() {
     }
 
-    // Existing constructor retained for compatibility
     public Book(Long id, String title, String author, Double price) {
         this.id = id;
         this.title = title;
@@ -23,7 +35,6 @@ public class Book {
         this.price = price;
     }
 
-    // New constructor with ISBN
     public Book(Long id, String title, String author,
                 Double price, String isbn) {
         this.id = id;
