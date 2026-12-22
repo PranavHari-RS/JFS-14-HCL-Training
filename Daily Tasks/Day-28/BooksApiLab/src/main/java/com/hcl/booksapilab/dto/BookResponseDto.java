@@ -32,6 +32,16 @@ public class BookResponseDto {
         this.isbn = isbn;
     }
 
+    public BookResponseDto(Long id, String title, String author,
+                           Double price, String isbn, Long version) {
+        this.id = id;
+        this.title = title;
+        this.author = author;
+        this.price = price;
+        this.isbn = isbn;
+        this.version = version;
+    }
+
     public Long getId() {
         return id;
     }
@@ -70,5 +80,15 @@ public class BookResponseDto {
 
     public void setIsbn(String isbn) {
         this.isbn = isbn;
+    }
+
+    private Long version;
+
+    public Long getVersion() {
+        return version;
+    }
+
+    public void setVersion(Long version) {
+        this.version = version;
     }
 }

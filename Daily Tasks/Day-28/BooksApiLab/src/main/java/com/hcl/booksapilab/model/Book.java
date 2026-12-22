@@ -16,8 +16,9 @@ public class Book {
     @Column(nullable = false)
     private String title;
 
-    @Column(nullable = false)
-    private String author;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "author_id", nullable = false)
+    private Author author;
 
     @Column(nullable = false)
     private Double price;
@@ -25,17 +26,16 @@ public class Book {
     @Column(unique = true, length = 20)
     private String isbn;
 
+    @Column(nullable = false)
+    private boolean available = true;
+
+    @Version
+    private Long version;
+
     public Book() {
     }
 
-    public Book(Long id, String title, String author, Double price) {
-        this.id = id;
-        this.title = title;
-        this.author = author;
-        this.price = price;
-    }
-
-    public Book(Long id, String title, String author,
+    public Book(Long id, String title, Author author,
                 Double price, String isbn) {
         this.id = id;
         this.title = title;
@@ -60,11 +60,11 @@ public class Book {
         this.title = title;
     }
 
-    public String getAuthor() {
+    public Author getAuthor() {
         return author;
     }
 
-    public void setAuthor(String author) {
+    public void setAuthor(Author author) {
         this.author = author;
     }
 
@@ -82,5 +82,21 @@ public class Book {
 
     public void setIsbn(String isbn) {
         this.isbn = isbn;
+    }
+
+    public boolean isAvailable() {
+        return available;
+    }
+
+    public void setAvailable(boolean available) {
+        this.available = available;
+    }
+
+    public void setVersion(Long version) {
+        this.version = version;
+    }
+
+    public Long getVersion() {
+        return version;
     }
 }

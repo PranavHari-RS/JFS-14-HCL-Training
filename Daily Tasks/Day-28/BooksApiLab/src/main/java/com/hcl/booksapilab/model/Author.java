@@ -1,7 +1,11 @@
 
 package com.hcl.booksapilab.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "authors")
@@ -13,6 +17,11 @@ public class Author {
 
     @Column(nullable = false, length = 150)
     private String name;
+
+    @JsonIgnore
+    @OneToMany(mappedBy = "author",
+            cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    private List<Book> books = new ArrayList<>();
 
     public Author() {
     }
@@ -36,5 +45,19 @@ public class Author {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public List<Book> getBooks() {
+        return books;
+    }
+
+    public void addBook(Book book) {
+        books.add(book);
+        book.setAuthor(this);
+    }
+
+    public void removeBook(Book book) {
+        books.remove(book);
+        book.setAuthor(null);
     }
 }

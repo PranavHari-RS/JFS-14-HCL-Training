@@ -1,21 +1,16 @@
 
 package com.hcl.booksapilab.controller;
 
+import com.hcl.booksapilab.dto.BookResponseDto;
 import com.hcl.booksapilab.model.Book;
 import com.hcl.booksapilab.service.AuthorService;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
-import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.ExampleObject;
-import org.springframework.http.MediaType;
 
 import java.util.List;
 
@@ -30,41 +25,32 @@ public class AuthorController {
         this.authorService = authorService;
     }
 
-    // GET BOOKS BY AUTHOR ID
     @Operation(
             summary = "Get books by author ID",
-            description = "Retrieves all books associated with the specified author ID. Returns an empty array if no matching books are found."
+            description = "Retrieves all books associated with the specified author."
     )
-    @ApiResponses({
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "Books retrieved successfully",
-                    content = @Content(
-                            mediaType = MediaType.APPLICATION_JSON_VALUE,
-                            examples = @ExampleObject(
-                                    name = "Author Books",
-                                    value = """
-                                        [
-                                          {
-                                            "id": 1,
-                                            "title": "Clean Code",
-                                            "author": "James Gosling",
-                                            "price": 599.00,
-                                            "isbn": "9780132350884"
-                                          }
-                                        ]
-                                        """
-                            )
-                    )
-            )
-    })
     @GetMapping("/{id}/books")
-    public ResponseEntity<List<Book>> getBooksByAuthorId(
+    public ResponseEntity<List<BookResponseDto>> getBooksByAuthorId(
             @Parameter(description = "Unique ID of the author")
             @PathVariable Long id) {
 
-        List<Book> books = authorService.getBooksByAuthorId(id);
+        List<BookResponseDto> books = authorService
+                .getBooksByAuthorId(id)
+                .stream()
+                .map(this::toResponse)
+                .toList();
 
         return ResponseEntity.ok(books);
+    }
+
+    private BookResponseDto toResponse(Book book) {
+        return new BookResponseDto(
+                book.getId(),
+                book.getTitle(),
+                book.getAuthor().getName(),
+                book.getPrice(),
+                book.getIsbn(),
+                book.getVersion()
+        );
     }
 }

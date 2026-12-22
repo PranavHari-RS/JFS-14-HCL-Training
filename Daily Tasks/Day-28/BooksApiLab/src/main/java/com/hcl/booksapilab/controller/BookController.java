@@ -26,6 +26,15 @@ import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import org.springframework.http.MediaType;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+
+import com.hcl.booksapilab.dto.VersionedBookUpdateRequest;
+import jakarta.persistence.OptimisticLockException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
+
 @Tag(name = "Books", description = "APIs for managing book records")
 @RestController
 @RequestMapping("/api/books")
@@ -42,9 +51,10 @@ public class BookController {
         return new BookResponseDto(
                 book.getId(),
                 book.getTitle(),
-                book.getAuthor(),
+                book.getAuthor().getName(),
                 book.getPrice(),
-                book.getIsbn()
+                book.getIsbn(),
+                book.getVersion()
         );
     }
 
@@ -123,13 +133,14 @@ public class BookController {
             )
             @RequestBody BookRequestDto request) {
 
-        Book book = new Book(
-                null,
-                request.getTitle(),
-                request.getAuthor(),
-                request.getPrice(),
-                request.getIsbn()
-        );
+        Book book = new Book();
+        book.setId(null);
+        book.setTitle(request.getTitle());
+        book.setAuthor(new com.hcl.booksapilab.model.Author(
+                null, request.getAuthor()
+        ));
+        book.setPrice(request.getPrice());
+        book.setIsbn(request.getIsbn());
 
         Book savedBook = bookService.addBook(book);
 
@@ -268,15 +279,16 @@ public class BookController {
             )
             @RequestBody BookRequestDto request) {
 
-        Book updatedBook = new Book(
-                id,
-                request.getTitle(),
-                request.getAuthor(),
-                request.getPrice(),
-                request.getIsbn()
-        );
+        Book book = new Book();
+        book.setId(null);
+        book.setTitle(request.getTitle());
+        book.setAuthor(new com.hcl.booksapilab.model.Author(
+                null, request.getAuthor()
+        ));
+        book.setPrice(request.getPrice());
+        book.setIsbn(request.getIsbn());
 
-        return bookService.updateBook(id, updatedBook)
+        return bookService.updateBook(id, book)
                 .map(this::toResponse)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
@@ -347,7 +359,13 @@ public class BookController {
         Book updatedFields = new Book();
 
         updatedFields.setTitle(request.getTitle());
-        updatedFields.setAuthor(request.getAuthor());
+        if (request.getAuthor() != null) {
+            updatedFields.setAuthor(
+                    new com.hcl.booksapilab.model.Author(
+                            null, request.getAuthor()
+                    )
+            );
+        }
         updatedFields.setPrice(request.getPrice());
         updatedFields.setIsbn(request.getIsbn());
 
@@ -466,4 +484,84 @@ public class BookController {
 
         return ResponseEntity.ok(books);
     }
+
+    // PAGINATED AND SORTED BOOK LIST
+    @Operation(
+            summary = "Get books with pagination and sorting",
+            description = "Retrieves books page by page with sorting support."
+    )
+    @GetMapping("/paged")
+    public ResponseEntity<Page<BookResponseDto>> getBooksPaged(
+
+            @RequestParam(defaultValue = "0") int page,
+
+            @RequestParam(defaultValue = "5") int size,
+
+            @RequestParam(defaultValue = "title") String sortBy,
+
+            @RequestParam(defaultValue = "asc") String direction) {
+
+        if (page < 0 || size < 1 || size > 100) {
+            return ResponseEntity.badRequest().build();
+        }
+
+        if (!List.of("id", "title", "price").contains(sortBy)) {
+            return ResponseEntity.badRequest().build();
+        }
+
+        Sort sort = direction.equalsIgnoreCase("desc")
+                ? Sort.by(sortBy).descending()
+                : Sort.by(sortBy).ascending();
+
+        Pageable pageable = PageRequest.of(page, size, sort);
+
+        Page<BookResponseDto> result = bookService
+                .getAllBooks(pageable)
+                .map(this::toResponse);
+
+        return ResponseEntity.ok(result);
+    }
+
+    // BORROW BOOK
+    @Operation(
+            summary = "Borrow a book",
+            description = "Marks a book as unavailable after borrowing. " +
+                    "Use simulateFailure=true to demonstrate transaction rollback."
+    )
+    @PostMapping("/{id}/borrow")
+    public ResponseEntity<BookResponseDto> borrowBook(
+
+            @PathVariable Long id,
+
+            @RequestParam(defaultValue = "false")
+            boolean simulateFailure) {
+
+        return bookService.borrowBook(id, simulateFailure)
+                .map(this::toResponse)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    // UPDATE BOOK WITH OPTIMISTIC LOCKING
+    @PutMapping("/{id}/versioned")
+    public ResponseEntity<BookResponseDto> updateBookWithVersion(
+            @PathVariable Long id,
+            @Valid @RequestBody VersionedBookUpdateRequest request) {
+
+        try {
+            Book updatedBook = bookService.updateBookWithVersion(
+                    id,
+                    request.getTitle(),
+                    request.getExpectedVersion()
+            );
+
+            return ResponseEntity.ok(toResponse(updatedBook));
+
+        } catch (OptimisticLockException |
+                 ObjectOptimisticLockingFailureException ex) {
+
+            return ResponseEntity.status(409).build();
+        }
+    }
+
 }

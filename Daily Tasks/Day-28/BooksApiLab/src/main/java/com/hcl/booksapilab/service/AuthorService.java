@@ -4,7 +4,9 @@ package com.hcl.booksapilab.service;
 import com.hcl.booksapilab.model.Book;
 import com.hcl.booksapilab.repository.AuthorRepository;
 import com.hcl.booksapilab.repository.BookRepository;
+
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -23,11 +25,17 @@ public class AuthorService {
     }
 
     // GET BOOKS BY AUTHOR ID
+    @Transactional(readOnly = true)
     public List<Book> getBooksByAuthorId(Long authorId) {
 
-        return authorRepository.findById(authorId)
-                .map(author -> bookRepository
-                        .findByAuthorContainingIgnoreCase(author.getName()))
-                .orElse(List.of());
+        if (!authorRepository.existsById(authorId)) {
+            return List.of();
+        }
+
+        return bookRepository.findAllWithAuthor()
+                .stream()
+                .filter(book ->
+                        book.getAuthor().getId().equals(authorId))
+                .toList();
     }
 }
