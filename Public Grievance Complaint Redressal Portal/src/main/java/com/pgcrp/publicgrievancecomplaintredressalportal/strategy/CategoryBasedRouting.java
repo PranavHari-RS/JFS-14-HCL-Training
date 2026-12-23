@@ -12,7 +12,9 @@ public class CategoryBasedRouting implements ComplaintRoutingStrategy {
             Complaint complaint, List<FieldWorker> workers) {
 
         return workers.stream()
-                .filter(worker -> worker.isAvailable()
+                .filter(worker -> worker != null
+                        && worker.isAvailable()
+                        && worker.getActiveComplaintCount() < 5
                         && worker.getDepartment() != null
                         && worker.getDepartment()
                         .equalsIgnoreCase(complaint.getCategory()))

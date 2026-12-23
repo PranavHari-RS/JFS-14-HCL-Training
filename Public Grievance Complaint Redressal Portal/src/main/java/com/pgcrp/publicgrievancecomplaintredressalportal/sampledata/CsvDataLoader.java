@@ -44,7 +44,11 @@ public class CsvDataLoader {
                         data[4].trim()
                 );
 
-                repository.save(citizen);
+                if (!repository.existsById(citizen.getCitizenId())
+                        && !repository.existsByEmail(citizen.getEmail())) {
+
+                    repository.save(citizen);
+                }
             }
 
             System.out.println("Citizens loaded successfully.");
@@ -72,7 +76,7 @@ public class CsvDataLoader {
 
                 String[] data = line.split(",", -1);
 
-                if (data.length != 5) {
+                if (data.length != 6) {
                     throw new IllegalArgumentException(
                             "Invalid field worker CSV row: " + line
                     );
@@ -83,10 +87,15 @@ public class CsvDataLoader {
                         data[1].trim(),
                         data[2].trim(),
                         data[3].trim(),
-                        Boolean.parseBoolean(data[4].trim())
+                        data[4].trim(),
+                        Boolean.parseBoolean(data[5].trim())
                 );
 
-                repository.save(worker);
+                if (!repository.existsById(worker.getWorkerId())
+                        && !repository.existsByEmail(worker.getEmail())) {
+
+                    repository.save(worker);
+                }
             }
 
             System.out.println("Field workers loaded successfully.");

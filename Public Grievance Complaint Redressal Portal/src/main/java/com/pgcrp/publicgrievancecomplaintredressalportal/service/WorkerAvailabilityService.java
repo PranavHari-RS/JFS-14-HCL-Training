@@ -5,6 +5,7 @@ import com.pgcrp.publicgrievancecomplaintredressalportal.model.FieldWorker;
 
 import java.util.List;
 import java.util.Optional;
+//import java.util.stream.Collectors;
 import java.util.concurrent.CompletableFuture;
 import org.springframework.stereotype.Component;
 
@@ -27,6 +28,7 @@ public class WorkerAvailabilityService {
                                     }
 
                                     return worker.isAvailable()
+                                            && worker.getActiveComplaintCount() < 5
                                             ? Optional.of(worker)
                                             : Optional.<FieldWorker>empty();
 
@@ -37,7 +39,7 @@ public class WorkerAvailabilityService {
                                                     + ex.getMessage()
                                     );
 
-                                    return Optional.empty();
+                                    return Optional.<FieldWorker>empty();
 
                                 })
                         )

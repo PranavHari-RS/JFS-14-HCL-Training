@@ -1,4 +1,4 @@
-workerId,name,department,phoneNumber,available
-F101,Ravi,Electricity,9876543220,true
-F102,Manoj,Water,9876543221,true
-F103,Santhosh,Road,9876543222,true
+workerId,name,email,department,phoneNumber,available
+F101,Ravi,ravi@example.com,Electricity,9876543220,true
+F102,Manoj,manoj@example.com,Water,9876543221,true
+F103,Santhosh,santhosh@example.com,Road,9876543222,true

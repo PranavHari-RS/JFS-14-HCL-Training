@@ -1,24 +1,15 @@
+
 package com.pgcrp.publicgrievancecomplaintredressalportal.repository;
 
 import com.pgcrp.publicgrievancecomplaintredressalportal.model.ComplaintFeedback;
-
-import java.util.List;
-import java.util.Objects;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
+
 @Repository
-public class ComplaintFeedbackRepository
-        extends InMemoryRepository<ComplaintFeedback, Long> {
+public interface ComplaintFeedbackRepository
+        extends JpaRepository<ComplaintFeedback, Long> {
 
-    public ComplaintFeedbackRepository() {
-        super(ComplaintFeedback::getId);
-    }
-
-    public List<ComplaintFeedback> findByComplaintId(String complaintId) {
-        return findAll().stream()
-                .filter(feedback -> Objects.equals(
-                        feedback.getComplaintId(), complaintId
-                ))
-                .toList();
-    }
+    List<ComplaintFeedback> findByComplaint_ComplaintId(String complaintId);
 }

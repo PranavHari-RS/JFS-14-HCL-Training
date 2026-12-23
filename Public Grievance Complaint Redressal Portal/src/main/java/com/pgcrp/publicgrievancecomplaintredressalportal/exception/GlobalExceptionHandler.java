@@ -57,4 +57,15 @@ public class GlobalExceptionHandler {
                         "errors", errors
                 ));
     }
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<Map<String, Object>> handleIllegalArgument(
+            IllegalArgumentException exception) {
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(Map.of(
+                        "success", false,
+                        "message", exception.getMessage()
+                ));
+    }
 }

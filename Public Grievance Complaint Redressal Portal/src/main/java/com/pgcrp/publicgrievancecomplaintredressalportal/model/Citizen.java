@@ -1,15 +1,29 @@
+
 package com.pgcrp.publicgrievancecomplaintredressalportal.model;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "citizens")
 public class Citizen extends User {
 
+    @Id
+    @Column(name = "citizen_id", length = 20, nullable = false)
     private String citizenId;
+
+    @Column(name = "phone_number", length = 15)
     private String phoneNumber;
+
+    @Column(name = "address", length = 255)
     private String address;
 
-    /*public Citizen() {
+    protected Citizen() {
         super();
-        this.role = "CITIZEN";
-    }*/
+    }
+
     public Citizen(String name, String email) {
         super(name, email, "CITIZEN");
     }
@@ -61,5 +75,4 @@ public class Citizen extends User {
                 ", address='" + address + '\'' +
                 '}';
     }
-
 }

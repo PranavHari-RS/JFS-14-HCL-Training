@@ -2,12 +2,7 @@
 package com.pgcrp.publicgrievancecomplaintredressalportal.model;
 
 import com.pgcrp.publicgrievancecomplaintredressalportal.common.BaseEntity;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
 
@@ -19,8 +14,24 @@ public class Complaint extends BaseEntity {
     @Column(name = "complaint_id", length = 20, nullable = false)
     private String complaintId;
 
-    @Column(name = "citizen_id", length = 20, nullable = false)
+    @Version
+    @Column(name = "version", nullable = false)
+    private Long version;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "citizen_id", nullable = false)
+    private Citizen citizen;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "assigned_worker_id")
+    private FieldWorker assignedWorker;
+
+    // Temporary compatibility fields for existing service code.
+    @Transient
     private String citizenId;
+
+    @Transient
+    private String assignedWorkerId;
 
     @Column(name = "category", length = 50, nullable = false)
     private String category;
@@ -38,9 +49,6 @@ public class Complaint extends BaseEntity {
     @Column(name = "priority", length = 20, nullable = false)
     private String priority;
 
-    @Column(name = "assigned_worker_id", length = 20)
-    private String assignedWorkerId;
-
     @Column(name = "escalated")
     private boolean escalated;
 
@@ -53,7 +61,6 @@ public class Complaint extends BaseEntity {
     @Column(name = "reopened")
     private boolean reopened;
 
-
     public Complaint() {
     }
 
@@ -63,12 +70,12 @@ public class Complaint extends BaseEntity {
 
         this.complaintId = complaintId;
         this.citizenId = citizenId;
+        this.assignedWorkerId = assignedWorkerId;
         this.category = category;
         this.description = validateDescription(description);
         this.location = location;
         this.status = status;
         this.priority = priority;
-        this.assignedWorkerId = assignedWorkerId;
         this.escalated = false;
         this.rating = 0;
         this.reopened = false;
@@ -79,21 +86,12 @@ public class Complaint extends BaseEntity {
                      String priority, String assignedWorkerId,
                      boolean escalated, int rating) {
 
-        this(
-                complaintId,
-                citizenId,
-                category,
-                description,
-                location,
-                status,
-                priority,
-                assignedWorkerId
-        );
+        this(complaintId, citizenId, category, description, location,
+                status, priority, assignedWorkerId);
 
         this.escalated = escalated;
         this.rating = rating;
     }
-
 
     public static String validateDescription(String description) {
         if (description == null || description.isBlank()) {
@@ -117,12 +115,47 @@ public class Complaint extends BaseEntity {
         this.complaintId = complaintId;
     }
 
+    public Citizen getCitizen() {
+        return citizen;
+    }
+
+    public void setCitizen(Citizen citizen) {
+        this.citizen = citizen;
+        this.citizenId = citizen != null ? citizen.getCitizenId() : null;
+    }
+
     public String getCitizenId() {
-        return citizenId;
+        return citizen != null ? citizen.getCitizenId() : citizenId;
     }
 
     public void setCitizenId(String citizenId) {
         this.citizenId = citizenId;
+    }
+
+    public FieldWorker getAssignedWorker() {
+        return assignedWorker;
+    }
+
+    public void setAssignedWorker(FieldWorker assignedWorker) {
+        this.assignedWorker = assignedWorker;
+        this.assignedWorkerId =
+                assignedWorker != null ? assignedWorker.getWorkerId() : null;
+    }
+
+    public String getAssignedWorkerId() {
+        return assignedWorker != null
+                ? assignedWorker.getWorkerId() : assignedWorkerId;
+    }
+
+    public void setAssignedWorkerId(String assignedWorkerId) {
+        this.assignedWorkerId = assignedWorkerId;
+        if (assignedWorkerId == null) {
+            this.assignedWorker = null;
+        }
+    }
+
+    public Long getVersion() {
+        return version;
     }
 
     public String getCategory() {
@@ -165,14 +198,6 @@ public class Complaint extends BaseEntity {
         this.priority = priority;
     }
 
-    public String getAssignedWorkerId() {
-        return assignedWorkerId;
-    }
-
-    public void setAssignedWorkerId(String assignedWorkerId) {
-        this.assignedWorkerId = assignedWorkerId;
-    }
-
     public boolean isEscalated() {
         return escalated;
     }
@@ -209,13 +234,13 @@ public class Complaint extends BaseEntity {
     public String toString() {
         return "Complaint{" +
                 "complaintId='" + complaintId + '\'' +
-                ", citizenId='" + citizenId + '\'' +
+                ", citizenId='" + getCitizenId() + '\'' +
                 ", category='" + category + '\'' +
                 ", description='" + description + '\'' +
                 ", location='" + location + '\'' +
                 ", status=" + status +
                 ", priority='" + priority + '\'' +
-                ", assignedWorkerId='" + assignedWorkerId + '\'' +
+                ", assignedWorkerId='" + getAssignedWorkerId() + '\'' +
                 ", escalated=" + escalated +
                 ", rating=" + rating +
                 ", resolvedAt=" + resolvedAt +

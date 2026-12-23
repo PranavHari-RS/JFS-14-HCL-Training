@@ -22,6 +22,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
+import org.springframework.data.domain.Page;
 
 @RestController
 @RequestMapping("/api/v1/complaints")
@@ -275,7 +276,35 @@ public class ComplaintController {
         return ResponseEntity.ok(responses);
     }
 
+    @Operation(
+            summary = "Get complaints with pagination and sorting",
+            description = "Retrieves complaints page by page with configurable sorting."
+    )
+    @GetMapping("/page")
+    public ResponseEntity<Page<ComplaintResponseDto>> getComplaintsPaginated(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "createdAt") String sortBy,
+            @RequestParam(defaultValue = "DESC") String direction) {
 
+        Page<ComplaintResponseDto> responses =
+                complaintService.getComplaintsPaginated(
+                        page, size, sortBy, direction
+                ).map(complaint -> new ComplaintResponseDto(
+                        complaint.getComplaintId(),
+                        complaint.getCitizenId(),
+                        complaint.getCategory(),
+                        complaint.getDescription(),
+                        complaint.getLocation(),
+                        complaint.getStatus(),
+                        complaint.getPriority(),
+                        complaint.getAssignedWorkerId(),
+                        complaint.isEscalated(),
+                        complaint.getRating()
+                ));
+
+        return ResponseEntity.ok(responses);
+    }
 
     @Operation(
             summary = "Update complaint",

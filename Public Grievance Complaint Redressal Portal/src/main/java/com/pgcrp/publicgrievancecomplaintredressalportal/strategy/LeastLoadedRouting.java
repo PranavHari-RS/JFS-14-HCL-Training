@@ -13,7 +13,9 @@ public class LeastLoadedRouting implements ComplaintRoutingStrategy {
             Complaint complaint, List<FieldWorker> workers) {
 
         return workers.stream()
-                .filter(worker -> worker.isAvailable())
+                .filter(worker -> worker != null
+                        && worker.isAvailable()
+                        && worker.getActiveComplaintCount() < 5)
                 .min(Comparator.comparingInt(
                         worker -> worker.getActiveComplaintCount()))
                 .orElse(null);

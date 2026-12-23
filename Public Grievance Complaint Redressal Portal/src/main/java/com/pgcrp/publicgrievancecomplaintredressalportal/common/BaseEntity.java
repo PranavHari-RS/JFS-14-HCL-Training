@@ -12,9 +12,6 @@ import java.time.LocalDateTime;
 @MappedSuperclass
 public abstract class BaseEntity {
 
-    @Transient
-    protected Long id;
-
     @Column(name = "created_at", updatable = false)
     protected LocalDateTime createdAt;
 
@@ -40,14 +37,6 @@ public abstract class BaseEntity {
     @PreUpdate
     protected void onUpdate() {
         updatedAt = LocalDateTime.now();
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
     }
 
     public LocalDateTime getCreatedAt() {

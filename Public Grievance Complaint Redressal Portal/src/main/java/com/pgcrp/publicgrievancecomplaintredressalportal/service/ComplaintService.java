@@ -15,14 +15,21 @@ import com.pgcrp.publicgrievancecomplaintredressalportal.repository.ComplaintFee
 import com.pgcrp.publicgrievancecomplaintredressalportal.sampledata.CsvDataLoader;
 import com.pgcrp.publicgrievancecomplaintredressalportal.strategy.ComplaintRoutingStrategy;
 import com.pgcrp.publicgrievancecomplaintredressalportal.comparator.ComplaintPriorityComparator;
+import com.pgcrp.publicgrievancecomplaintredressalportal.model.Citizen;
 
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 
 @Service
+@Transactional
 public class ComplaintService {
 
     private final WorkerAvailabilityService availabilityService;
@@ -32,11 +39,9 @@ public class ComplaintService {
     private final ComplaintFeedbackRepository feedbackRepository;
     private final NotificationTemplate notificationTemplate;
 
-    private final Map<String, FieldWorker> workerMap = new HashMap<>();
-    private final List<FieldWorker> workers = new ArrayList<>();
+    //private final List<FieldWorker> workers = new ArrayList<>();
 
     private int complaintCounter = 1;
-    private long feedbackCounter = 1;
 
     public ComplaintService(
             WorkerAvailabilityService availabilityService,
@@ -58,9 +63,7 @@ public class ComplaintService {
         CsvDataLoader.loadCitizens(citizenRepository);
         CsvDataLoader.loadFieldWorkers(fieldWorkerRepository);
 
-        for (FieldWorker worker : fieldWorkerRepository.findAll()) {
-            addWorker(worker);
-        }
+        //workers.addAll(fieldWorkerRepository.findAll());
 
         complaintCounter = repository.findAll()
                 .stream()
@@ -76,23 +79,16 @@ public class ComplaintService {
         System.out.println("Total Field Workers: " + fieldWorkerRepository.count());
     }
 
-    private void addWorker(FieldWorker worker) {
-        workerMap.put(worker.getWorkerId(), worker);
-        workers.add(worker);
-    }
-
-    public Optional<FieldWorker> findWorkerById(String workerId) {
-        return Optional.ofNullable(workerMap.get(workerId));
-    }
-
     public void displayAvailableWorkers() {
 
         System.out.println("\n===== PARALLEL WORKER AVAILABILITY CHECK =====");
 
         long startTime = System.currentTimeMillis();
 
+        List<FieldWorker> allWorkers = fieldWorkerRepository.findAll();
+
         List<FieldWorker> availableWorkers =
-                availabilityService.findAvailableWorkers(workers);
+                availabilityService.findAvailableWorkers(allWorkers);
 
         long endTime = System.currentTimeMillis();
 
@@ -142,10 +138,15 @@ public class ComplaintService {
 
         String complaintId = String.format("C%03d", complaintCounter);
 
+        Citizen citizen = citizenRepository.findById(citizenId)
+                .orElseThrow(() -> new InvalidComplaintException(
+                        "Citizen not found: " + citizenId
+                ));
+
         Complaint complaint = new Complaint();
 
         complaint.setComplaintId(complaintId);
-        complaint.setCitizenId(citizenId);
+        complaint.setCitizen(citizen);
         complaint.setCategory(category);
         complaint.setDescription(description);
         complaint.setLocation(location);
@@ -207,24 +208,40 @@ public class ComplaintService {
             return;
         }
 
-        FieldWorker worker = strategy.assignWorker(complaint, workers);
+        List<FieldWorker> allWorkers = fieldWorkerRepository.findAll();
+
+        FieldWorker worker = strategy.assignWorker(complaint, allWorkers);
 
         if (worker == null) {
             System.out.println("No suitable field worker available.");
             return;
         }
 
-        complaint.setAssignedWorkerId(worker.getWorkerId());
+        if (!worker.isAvailable()
+                || worker.getActiveComplaintCount() >= 5) {
+            System.out.println("Selected worker is not available for assignment.");
+            return;
+        }
+
+        FieldWorker managedWorker = fieldWorkerRepository
+                .findById(worker.getWorkerId())
+                .orElseThrow(() -> new InvalidComplaintException(
+                        "Field worker not found: " + worker.getWorkerId()
+                ));
+
+        complaint.setAssignedWorker(managedWorker);
         complaint.setStatus(ComplaintStatus.ASSIGNED);
 
-        repository.save(complaint);
+        managedWorker.setActiveComplaintCount(
+                managedWorker.getActiveComplaintCount() + 1
+        );
 
-        worker.setActiveComplaintCount(
-                worker.getActiveComplaintCount() + 1);
+        fieldWorkerRepository.save(managedWorker);
+        repository.save(complaint);
 
         System.out.println("Field worker assigned successfully!");
         System.out.println("Complaint ID: " + complaintId);
-        System.out.println("Worker ID: " + worker.getWorkerId());
+        System.out.println("Worker ID: " + managedWorker.getWorkerId());
         System.out.println("Status: ASSIGNED");
     }
 
@@ -286,6 +303,54 @@ public class ComplaintService {
         return repository.findAll();
     }
 
+    public Page<Complaint> getComplaintsPaginated(
+            int page,
+            int size,
+            String sortBy,
+            String direction) {
+
+        if (page < 0) {
+            throw new IllegalArgumentException(
+                    "Page number cannot be negative.");
+        }
+
+        if (size < 1 || size > 100) {
+            throw new IllegalArgumentException(
+                    "Page size must be between 1 and 100.");
+        }
+
+        Set<String> allowedFields = Set.of(
+                "complaintId",
+                "createdAt",
+                "updatedAt",
+                "category",
+                "priority",
+                "status"
+        );
+
+        if (sortBy == null || !allowedFields.contains(sortBy)) {
+            throw new IllegalArgumentException(
+                    "Invalid sorting field.");
+        }
+
+        Sort.Direction sortDirection;
+
+        try {
+            sortDirection = Sort.Direction.fromString(direction);
+        } catch (IllegalArgumentException | NullPointerException e) {
+            throw new IllegalArgumentException(
+                    "Direction must be ASC or DESC.");
+        }
+
+        Pageable pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by(sortDirection, sortBy)
+        );
+
+        return repository.findAll(pageable);
+    }
+
     private Complaint getComplaintOrThrow(String complaintId) {
 
         return repository.findById(complaintId)
@@ -320,13 +385,29 @@ public class ComplaintService {
                     "Invalid complaint status: " + newStatus);
         }
 
-        boolean isResolved = status == ComplaintStatus.RESOLVED;
+        boolean wasResolved =
+                complaint.getStatus() == ComplaintStatus.RESOLVED;
+
+        boolean isResolved =
+                status == ComplaintStatus.RESOLVED;
 
         complaint.setStatus(status);
 
-        if (isResolved) {
+        if (isResolved && !wasResolved) {
+
             complaint.setResolvedAt(LocalDateTime.now());
-        } else {
+
+            FieldWorker assignedWorker = complaint.getAssignedWorker();
+
+            if (assignedWorker != null) {
+                assignedWorker.setActiveComplaintCount(
+                        Math.max(0, assignedWorker.getActiveComplaintCount() - 1)
+                );
+
+                fieldWorkerRepository.save(assignedWorker);
+            }
+
+        } else if (!isResolved) {
             complaint.setResolvedAt(null);
         }
 
@@ -444,20 +525,18 @@ public class ComplaintService {
             );
         }
 
-        if (!feedbackRepository.findByComplaintId(complaintId).isEmpty()) {
+        if (!feedbackRepository.findByComplaint_ComplaintId(complaintId).isEmpty()) {
             throw new InvalidComplaintException(
                     "Feedback has already been submitted for this complaint."
             );
         }
 
-        ComplaintFeedback feedback = new ComplaintFeedback(
-                complaintId,
-                complaint.getCitizenId(),
-                rating,
-                comments
-        );
+        ComplaintFeedback feedback = new ComplaintFeedback();
 
-        feedback.setId(feedbackCounter++);
+        feedback.setComplaint(complaint);
+        feedback.setCitizen(complaint.getCitizen());
+        feedback.setRating(rating);
+        feedback.setFeedbackComments(comments);
 
         feedbackRepository.save(feedback);
 
@@ -474,7 +553,7 @@ public class ComplaintService {
 
         getComplaintOrThrow(complaintId);
 
-        return feedbackRepository.findByComplaintId(complaintId);
+        return feedbackRepository.findByComplaint_ComplaintId(complaintId);
     }
 
     public void reopenComplaint(String complaintId, String reason) {
@@ -502,6 +581,16 @@ public class ComplaintService {
         complaint.setStatus(ComplaintStatus.REOPENED);
         complaint.setReopened(true);
         complaint.setResolvedAt(null);
+
+        FieldWorker assignedWorker = complaint.getAssignedWorker();
+
+        if (assignedWorker != null) {
+            assignedWorker.setActiveComplaintCount(
+                    assignedWorker.getActiveComplaintCount() + 1
+            );
+
+            fieldWorkerRepository.save(assignedWorker);
+        }
 
         repository.save(complaint);
 
