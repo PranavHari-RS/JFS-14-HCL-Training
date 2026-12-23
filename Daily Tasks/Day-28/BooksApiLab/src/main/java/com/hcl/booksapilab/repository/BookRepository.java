@@ -10,16 +10,24 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface BookRepository extends JpaRepository<Book, Long> {
 
+    boolean existsByIsbn(String isbn);
+
+    boolean existsByIsbnAndIdNot(String isbn, Long id);
+
     // Search by author name
+    @EntityGraph(attributePaths = "author")
     List<Book> findByAuthor_NameContainingIgnoreCase(String author);
 
     // Search by title
+    @EntityGraph(attributePaths = "author")
     List<Book> findByTitleContainingIgnoreCase(String title);
 
     // Search by title or author name
+    @EntityGraph(attributePaths = "author")
     @Query("""
         SELECT b FROM Book b
         JOIN b.author a
@@ -34,6 +42,9 @@ public interface BookRepository extends JpaRepository<Book, Long> {
         JOIN FETCH b.author
         """)
     List<Book> findAllWithAuthor();
+
+    @EntityGraph(attributePaths = "author")
+    Optional<Book> findWithAuthorById(Long id);
 
     // Pagination with author fetched in the same query
     @EntityGraph(attributePaths = "author")

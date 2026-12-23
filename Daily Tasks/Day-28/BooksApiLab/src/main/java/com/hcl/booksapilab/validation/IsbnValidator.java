@@ -3,6 +3,7 @@ package com.hcl.booksapilab.validation;
 
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
+import java.util.Locale;
 
 public class IsbnValidator
         implements ConstraintValidator<ValidIsbn, String> {
@@ -16,8 +17,7 @@ public class IsbnValidator
             return true;
         }
 
-        // Remove hyphens and spaces
-        String value = isbn.replaceAll("[- ]", "");
+        String value = isbn.replaceAll("[-\\s]", "").toUpperCase(Locale.ROOT);
 
         // ISBN-10 validation
         if (value.matches("\\d{9}[\\dX]")) {
@@ -49,6 +49,10 @@ public class IsbnValidator
     }
 
     private boolean isValidIsbn13(String isbn) {
+
+        if (!isbn.startsWith("978") && !isbn.startsWith("979")) {
+            return false;
+        }
 
         int sum = 0;
 

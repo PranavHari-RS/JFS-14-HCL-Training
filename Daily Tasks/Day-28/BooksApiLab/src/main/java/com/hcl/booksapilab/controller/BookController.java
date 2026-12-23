@@ -6,6 +6,7 @@ import com.hcl.booksapilab.dto.BookResponseDto;
 import com.hcl.booksapilab.dto.BookPatchRequestDto;
 import com.hcl.booksapilab.model.Book;
 import com.hcl.booksapilab.service.BookService;
+import com.hcl.booksapilab.exception.BookNotFoundException;
 
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -37,7 +38,7 @@ import org.springframework.orm.ObjectOptimisticLockingFailureException;
 
 @Tag(name = "Books", description = "APIs for managing book records")
 @RestController
-@RequestMapping("/api/books")
+@RequestMapping({"/api/v1/books", "/api/books"})
 public class BookController {
 
     private final BookService bookService;
@@ -106,6 +107,10 @@ public class BookController {
                                         """
                             )
                     )
+            ),
+            @ApiResponse(
+                    responseCode = "409",
+                    description = "A book with this ISBN already exists"
             )
     })
 
@@ -144,7 +149,7 @@ public class BookController {
 
         Book savedBook = bookService.addBook(book);
 
-        URI location = URI.create("/api/books/" + savedBook.getId());
+        URI location = URI.create("/api/v1/books/" + savedBook.getId());
 
         return ResponseEntity
                 .created(location)
@@ -230,10 +235,10 @@ public class BookController {
             )
             @PathVariable Long id) {
 
-        return bookService.getBookById(id)
+        BookResponseDto book = bookService.getBookById(id)
                 .map(this::toResponse)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+                .orElseThrow(() -> new BookNotFoundException(id));
+        return ResponseEntity.ok(book);
     }
 
     // UPDATE BOOK
@@ -258,6 +263,10 @@ public class BookController {
             @ApiResponse(
                     responseCode = "404",
                     description = "Book not found"
+            ),
+            @ApiResponse(
+                    responseCode = "409",
+                    description = "A book with this ISBN already exists"
             )
     })
     @PutMapping("/{id}")
@@ -288,10 +297,10 @@ public class BookController {
         book.setPrice(request.getPrice());
         book.setIsbn(request.getIsbn());
 
-        return bookService.updateBook(id, book)
+        BookResponseDto updatedBook = bookService.updateBook(id, book)
                 .map(this::toResponse)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+                .orElseThrow(() -> new BookNotFoundException(id));
+        return ResponseEntity.ok(updatedBook);
     }
 
     // PARTIAL UPDATE BOOK
@@ -327,6 +336,10 @@ public class BookController {
             @ApiResponse(
                     responseCode = "404",
                     description = "Book not found"
+            ),
+            @ApiResponse(
+                    responseCode = "409",
+                    description = "A book with this ISBN already exists"
             )
     })
     @PatchMapping("/{id}")
@@ -356,6 +369,14 @@ public class BookController {
             )
             @RequestBody BookPatchRequestDto request) {
 
+        if (request.getTitle() == null
+                && request.getAuthor() == null
+                && request.getPrice() == null
+                && request.getIsbn() == null) {
+            throw new IllegalArgumentException(
+                    "At least one book field must be provided");
+        }
+
         Book updatedFields = new Book();
 
         updatedFields.setTitle(request.getTitle());
@@ -369,10 +390,10 @@ public class BookController {
         updatedFields.setPrice(request.getPrice());
         updatedFields.setIsbn(request.getIsbn());
 
-        return bookService.patchBook(id, updatedFields)
+        BookResponseDto patchedBook = bookService.patchBook(id, updatedFields)
                 .map(this::toResponse)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+                .orElseThrow(() -> new BookNotFoundException(id));
+        return ResponseEntity.ok(patchedBook);
     }
 
     // DELETE BOOK
@@ -401,11 +422,11 @@ public class BookController {
 
         boolean deleted = bookService.deleteBook(id);
 
-        if (deleted) {
-            return ResponseEntity.noContent().build();
+        if (!deleted) {
+            throw new BookNotFoundException(id);
         }
 
-        return ResponseEntity.notFound().build();
+        return ResponseEntity.noContent().build();
     }
 
     // SEARCH BOOKS
@@ -477,10 +498,13 @@ public class BookController {
 
     // CUSTOM JPQL SEARCH
     @GetMapping("/search/custom")
-    public ResponseEntity<List<Book>> searchBooksCustom(
+    public ResponseEntity<List<BookResponseDto>> searchBooksCustom(
             @RequestParam String keyword) {
 
-        List<Book> books = bookService.searchBooks(keyword);
+        List<BookResponseDto> books = bookService.searchBooks(keyword)
+                .stream()
+                .map(this::toResponse)
+                .toList();
 
         return ResponseEntity.ok(books);
     }
@@ -539,7 +563,7 @@ public class BookController {
         return bookService.borrowBook(id, simulateFailure)
                 .map(this::toResponse)
                 .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+                .orElseThrow(() -> new BookNotFoundException(id));
     }
 
     // UPDATE BOOK WITH OPTIMISTIC LOCKING

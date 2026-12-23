@@ -3,6 +3,7 @@ package com.hcl.booksapilab.dto;
 
 import com.hcl.booksapilab.validation.ValidIsbn;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -29,6 +30,7 @@ public class BookRequestDto {
             description = "Price of the book. Must be greater than zero",
             example = "599.00"
     )
+    @NotNull(message = "Price is required")
     @Positive(message = "Price must be greater than zero")
     private Double price;
 
