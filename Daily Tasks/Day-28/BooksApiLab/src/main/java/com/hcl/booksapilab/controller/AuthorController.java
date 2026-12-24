@@ -12,6 +12,8 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
+import org.springframework.security.access.prepost.PreAuthorize;
+
 import java.util.List;
 
 @Tag(name = "Authors", description = "APIs for retrieving author-related books")
@@ -29,6 +31,7 @@ public class AuthorController {
             summary = "Get books by author ID",
             description = "Retrieves all books associated with the specified author."
     )
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @GetMapping("/{id}/books")
     public ResponseEntity<List<BookResponseDto>> getBooksByAuthorId(
             @Parameter(description = "Unique ID of the author")

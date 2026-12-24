@@ -32,6 +32,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
+import org.springframework.security.access.prepost.PreAuthorize;
+
 import com.hcl.booksapilab.dto.VersionedBookUpdateRequest;
 import jakarta.persistence.OptimisticLockException;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
@@ -115,6 +117,7 @@ public class BookController {
     })
 
     // CREATE BOOK
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public ResponseEntity<BookResponseDto> addBook(
             @Valid
@@ -195,6 +198,7 @@ public class BookController {
             )
     )
 
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @GetMapping
     public ResponseEntity<List<BookResponseDto>> getAllBooks() {
 
@@ -226,6 +230,8 @@ public class BookController {
                     description = "No book exists with the supplied ID"
             )
     })
+
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @GetMapping("/{id}")
     public ResponseEntity<BookResponseDto> getBookById(
             @Parameter(
@@ -269,6 +275,7 @@ public class BookController {
                     description = "A book with this ISBN already exists"
             )
     })
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     public ResponseEntity<BookResponseDto> updateBook(
             @Parameter(
@@ -342,6 +349,7 @@ public class BookController {
                     description = "A book with this ISBN already exists"
             )
     })
+    @PreAuthorize("hasRole('ADMIN')")
     @PatchMapping("/{id}")
     public ResponseEntity<BookResponseDto> patchBook(
             @Parameter(
@@ -411,6 +419,8 @@ public class BookController {
                     description = "No book exists with the supplied ID."
             )
     })
+
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteBook(
             @Parameter(
@@ -465,6 +475,8 @@ public class BookController {
                     description = "No valid search parameter provided"
             )
     })
+
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @GetMapping("/search")
     public ResponseEntity<List<BookResponseDto>> searchBooks(
             @Parameter(
@@ -497,6 +509,7 @@ public class BookController {
     }
 
     // CUSTOM JPQL SEARCH
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @GetMapping("/search/custom")
     public ResponseEntity<List<BookResponseDto>> searchBooksCustom(
             @RequestParam String keyword) {
@@ -514,6 +527,7 @@ public class BookController {
             summary = "Get books with pagination and sorting",
             description = "Retrieves books page by page with sorting support."
     )
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @GetMapping("/paged")
     public ResponseEntity<Page<BookResponseDto>> getBooksPaged(
 
@@ -552,6 +566,7 @@ public class BookController {
             description = "Marks a book as unavailable after borrowing. " +
                     "Use simulateFailure=true to demonstrate transaction rollback."
     )
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/{id}/borrow")
     public ResponseEntity<BookResponseDto> borrowBook(
 
@@ -567,6 +582,7 @@ public class BookController {
     }
 
     // UPDATE BOOK WITH OPTIMISTIC LOCKING
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}/versioned")
     public ResponseEntity<BookResponseDto> updateBookWithVersion(
             @PathVariable Long id,
