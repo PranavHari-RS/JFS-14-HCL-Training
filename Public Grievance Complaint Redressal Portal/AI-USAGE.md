@@ -290,3 +290,62 @@ AI assistance was used to review Java Stream API operations and SQL reporting qu
 The suggestions focused on code reusability, collection iteration, removing redundant SQL conditions and simplifying database joins.
 
 All AI suggestions were reviewed against the existing project implementation and database relationships. Final changes were subject to compilation and query execution verification.
+
+# AI Usage Documentation
+
+## Day 34 – Field Worker Management Module
+
+### AI Tool Used
+- GitHub Copilot
+
+### Purpose
+Used GitHub Copilot to generate the boilerplate code for the Field Worker Management module in the Public Grievance Complaint Redressal Portal.
+
+### Files Generated
+1. `FieldWorkerRequest.java`
+2. `FieldWorkerResponse.java`
+3. `FieldWorkerService.java`
+4. `FieldWorkerController.java`
+
+### Existing Components Reused
+- `FieldWorker.java`
+- `FieldWorkerRepository.java`
+- `Complaint.java`
+- `ComplaintRepository.java`
+- `User.java`
+
+### Issues Identified During Code Review
+
+1. **Inefficient duplicate email checking:** Copilot used `findAll()` and stream operations to check whether an email belonged to another worker.
+    - Correction: Added `existsByEmailAndWorkerIdNot()` to `FieldWorkerRepository`.
+
+2. **Inefficient complaint assignment checking:** Copilot loaded all complaints to check whether a worker had assigned complaints before deletion.
+    - Correction: Added `existsByAssignedWorker_WorkerId()` to `ComplaintRepository`.
+
+3. **Entity update approach:** Copilot created a new `FieldWorker` object during updates instead of modifying the existing managed entity.
+    - Correction: Updated the existing entity using setter methods.
+
+4. **Missing inherited setters:** The `User` class did not contain setter methods for `name` and `email`.
+    - Correction: Added `setName()` and `setEmail()` methods to `User.java`.
+
+### Manual Review and Improvements
+- Verified DTO validation annotations.
+- Verified constructor-based dependency injection.
+- Verified REST endpoint mappings and HTTP response status codes.
+- Verified that workers with assigned complaints cannot be deleted.
+- Reused existing JPA entities and repositories.
+- Used `@Valid` in controller request bodies.
+
+### Testing Performed
+
+| Operation | Endpoint | Expected Result | Actual Result |
+|---|---|---|---|
+| Register worker | POST `/api/v1/field-workers` | 201 Created | Passed |
+| List workers | GET `/api/v1/field-workers` | 200 OK | Passed |
+| Find worker | GET `/api/v1/field-workers/{workerId}` | 200 OK | Passed |
+| Update worker | PUT `/api/v1/field-workers/{workerId}` | 200 OK | Passed |
+| Delete worker | DELETE `/api/v1/field-workers/{workerId}` | 204 No Content | Passed |
+| Verify deletion | GET `/api/v1/field-workers/{workerId}` | 404 Not Found | Passed |
+
+### Conclusion
+GitHub Copilot helped generate the initial boilerplate code. The generated code was manually reviewed, tested, and improved to follow Spring Boot, REST API, and JPA best practices. All five Field Worker Management endpoints passed functional testing.

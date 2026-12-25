@@ -9,4 +9,6 @@ public interface FieldWorkerRepository
         extends JpaRepository<FieldWorker, String> {
 
     boolean existsByEmail(String email);
+
+    boolean existsByEmailAndWorkerIdNot(String email, String workerId);
 }

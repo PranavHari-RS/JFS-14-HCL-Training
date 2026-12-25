@@ -15,4 +15,6 @@ public interface ComplaintRepository
     Optional<Complaint> findFirstByStatusOrderByCreatedAtAsc(
             ComplaintStatus status
     );
+
+    boolean existsByAssignedWorker_WorkerId(String workerId);
 }
