@@ -3,34 +3,30 @@
 ## Project
 Public Grievance Complaint Redressal Portal
 
-## Day 11 - AI-Assisted Development
+---
 
-### AI Tool Used
+# Day 11 - AI-Assisted Development
+
+## AI Tool Used
 GitHub Copilot
 
-### Purpose
-To assist in generating an additional entity and
-repository for the complaint feedback functionality.
+## Purpose
+To assist in generating an additional entity and repository for the complaint feedback functionality.
 
-### Generated Components
+## Generated Components
+1. `ComplaintFeedback.java`
+2. `ComplaintFeedbackRepository.java`
 
-1. ComplaintFeedback.java
-2. ComplaintFeedbackRepository.java
-
-### AI Assistance
-
+## AI Assistance
 GitHub Copilot was used to suggest:
-
 - Entity structure
 - Constructors
 - Getter and setter methods
 - Repository methods
 - In-memory storage implementation
 
-### Code Review
-
+## Code Review
 The generated code was reviewed for:
-
 - Correct Java syntax
 - Compatibility with existing classes
 - Proper object-oriented design
@@ -38,62 +34,56 @@ The generated code was reviewed for:
 - Exception handling
 - Repository integration
 
-### Human Contributions
-
+## Human Contributions
 - Reviewed AI-generated code
 - Verified business requirements
 - Checked integration with existing project
 - Corrected errors where necessary
 - Tested application functionality
 
-### Functional Requirements
+## Functional Requirements
+- FR7 - Rate and Reopen Complaint
+- FR8 - View SLA Compliance
 
-FR7 - Rate and Reopen Complaint
+## Conclusion
+AI was used as a development assistant. All generated code must be reviewed and tested before being included in the project.
 
-FR8 - View SLA Compliance
+---
 
-### Conclusion
+# Day 11 Implementation and Testing
 
-AI was used as a development assistant.
-All generated code must be reviewed and tested
-before being included in the project.
+## Functional Requirements Implemented
 
-## Day 11 Implementation and Testing
-
-### Functional Requirements Implemented
-
-FR7 - Rate/Reopen Complaint
+### FR7 - Rate/Reopen Complaint
 - Implemented complaint rating functionality.
 - Added feedback submission.
 - Implemented complaint reopening.
 - Verified complaint status updates.
 
-FR8 - View SLA Compliance
+### FR8 - View SLA Compliance
 - Implemented SLA deadline calculation.
 - Added SLA compliance reporting.
 - Displayed compliant and breached complaint counts.
 - Handled complaints with unavailable timestamps.
 
-### Testing Results
-
+## Testing Results
 - FR7 rating functionality verified successfully.
 - FR7 complaint reopening verified successfully.
 - FR8 SLA report displayed successfully.
 - SLA compliance percentage calculated correctly for evaluated complaints.
 - Existing CSV complaints without timestamps displayed DATA UNAVAILABLE.
 
-### AI Code Review
-
+## AI Code Review
 - Reviewed ComplaintFeedback entity.
 - Reviewed ComplaintFeedbackRepository implementation.
 - Checked integration with existing project classes.
 - Verified basic FR7 and FR8 functionality.
 
+---
 
 # Day 23 – AI Usage Documentation
 
 ## Objective
-
 To use AI assistance to identify, review and improve Java Stream API operations and SQL queries in the Public Grievance Complaint Redressal Portal.
 
 ---
@@ -129,7 +119,6 @@ Reuse the existing comparator instead of duplicating the sorting implementation.
 ```
 
 **Reason for Correction:**
-
 - Avoids duplicate sorting logic.
 - Improves code reusability.
 - Maintains consistent priority ordering.
@@ -168,7 +157,6 @@ complaints.forEach(complaint -> {
 ```
 
 **Reason for Correction:**
-
 - Avoids unnecessary Stream creation.
 - Improves readability.
 - Simplifies collection iteration.
@@ -218,7 +206,6 @@ ORDER BY resolved_complaints DESC;
 ```
 
 **Reason for Correction:**
-
 - Removes a redundant filtering condition.
 - Simplifies the SQL query.
 - Preserves the intended query results.
@@ -263,7 +250,6 @@ INNER JOIN complaint_feedback cf
 ```
 
 **Reason for Correction:**
-
 - Reduces unnecessary table joins.
 - Simplifies query structure.
 - Maintains the citizen and complaint relationship.
@@ -291,9 +277,11 @@ The suggestions focused on code reusability, collection iteration, removing redu
 
 All AI suggestions were reviewed against the existing project implementation and database relationships. Final changes were subject to compilation and query execution verification.
 
-# AI Usage Documentation
+---
 
-## Day 34 – Field Worker Management Module
+# Day 34 – AI Usage Documentation
+
+## Field Worker Management Module
 
 ### AI Tool Used
 - GitHub Copilot
@@ -316,17 +304,29 @@ Used GitHub Copilot to generate the boilerplate code for the Field Worker Manage
 
 ### Issues Identified During Code Review
 
-1. **Inefficient duplicate email checking:** Copilot used `findAll()` and stream operations to check whether an email belonged to another worker.
-    - Correction: Added `existsByEmailAndWorkerIdNot()` to `FieldWorkerRepository`.
+1. **Inefficient duplicate email checking:**
 
-2. **Inefficient complaint assignment checking:** Copilot loaded all complaints to check whether a worker had assigned complaints before deletion.
-    - Correction: Added `existsByAssignedWorker_WorkerId()` to `ComplaintRepository`.
+   Copilot used `findAll()` and Stream operations to check whether an email belonged to another worker.
 
-3. **Entity update approach:** Copilot created a new `FieldWorker` object during updates instead of modifying the existing managed entity.
-    - Correction: Updated the existing entity using setter methods.
+   - **Correction:** Added `existsByEmailAndWorkerIdNot()` to `FieldWorkerRepository`.
 
-4. **Missing inherited setters:** The `User` class did not contain setter methods for `name` and `email`.
-    - Correction: Added `setName()` and `setEmail()` methods to `User.java`.
+2. **Inefficient complaint assignment checking:**
+
+   Copilot loaded all complaints to check whether a worker had assigned complaints before deletion.
+
+   - **Correction:** Added `existsByAssignedWorker_WorkerId()` to `ComplaintRepository`.
+
+3. **Entity update approach:**
+
+   Copilot created a new `FieldWorker` object during updates instead of modifying the existing managed entity.
+
+   - **Correction:** Updated the existing entity using setter methods.
+
+4. **Missing inherited setters:**
+
+   The `User` class did not contain setter methods for `name` and `email`.
+
+   - **Correction:** Added `setName()` and `setEmail()` methods to `User.java`.
 
 ### Manual Review and Improvements
 - Verified DTO validation annotations.
@@ -348,4 +348,7 @@ Used GitHub Copilot to generate the boilerplate code for the Field Worker Manage
 | Verify deletion | GET `/api/v1/field-workers/{workerId}` | 404 Not Found | Passed |
 
 ### Conclusion
-GitHub Copilot helped generate the initial boilerplate code. The generated code was manually reviewed, tested, and improved to follow Spring Boot, REST API, and JPA best practices. All five Field Worker Management endpoints passed functional testing.
+
+GitHub Copilot helped generate the initial boilerplate code. The generated code was manually reviewed, tested, and improved to follow Spring Boot, REST API, and JPA best practices.
+
+All five Field Worker Management endpoints passed functional testing.
