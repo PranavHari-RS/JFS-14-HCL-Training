@@ -12,11 +12,19 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 
 @Configuration
 @EnableMethodSecurity
 public class SecurityConfig {
 
+    @Bean
+    public AuthenticationManager authenticationManager(
+            AuthenticationConfiguration configuration) throws Exception {
+        return configuration.getAuthenticationManager();
+    }
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
@@ -39,7 +47,8 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             SecurityErrorHandler securityErrorHandler,
-            AuthenticationProvider authenticationProvider)
+            AuthenticationProvider authenticationProvider,
+            JwtAuthenticationFilter jwtAuthenticationFilter)
             throws Exception {
 
         http
@@ -55,14 +64,14 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth -> auth
 
-                        // Swagger documentation
+                        // Public endpoints
                         .requestMatchers(
                                 "/swagger-ui/**",
-                                "/v3/api-docs/**"
+                                "/v3/api-docs/**",
+                                "/error",
+                                "/api/auth/login",
+                                "/api/auth/refresh"
                         ).permitAll()
-
-                        // Public error endpoint
-                        .requestMatchers("/error").permitAll()
 
                         // Read operations: USER and ADMIN
                         .requestMatchers(
@@ -82,14 +91,16 @@ public class SecurityConfig {
                         .anyRequest().authenticated()
                 )
 
-                // Custom JSON responses for 401 and 403
                 .exceptionHandling(exception -> exception
                         .authenticationEntryPoint(securityErrorHandler)
                         .accessDeniedHandler(securityErrorHandler)
                 )
 
-                // HTTP Basic authentication
-                .httpBasic(basic -> { });
+                // Register JWT filter before username/password authentication
+                .addFilterBefore(
+                        jwtAuthenticationFilter,
+                        UsernamePasswordAuthenticationFilter.class
+                );
 
         return http.build();
     }
