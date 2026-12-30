@@ -1,0 +1,264 @@
+/* Assignment 11 - Custom styles */
+
+/* Global reset and CSS box model */
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    color: #243247;
+    background: #f5f7fb;
+    font-family: Arial, Helvetica, sans-serif;
+    line-height: 1.6;
+}
+
+.site-header {
+    color: #ffffff;
+    background: linear-gradient(120deg, #172554, #2563eb);
+}
+
+.navbar {
+    padding: 1rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.navbar-brand {
+    letter-spacing: 0.3px;
+}
+
+.nav-link {
+    margin-left: 0.6rem;
+    color: rgba(255, 255, 255, 0.85) !important;
+}
+
+.nav-link:hover,
+.nav-link:focus {
+    color: #ffffff !important;
+}
+
+/* Flexbox navigation is also provided by Bootstrap's navbar utilities. */
+.hero {
+    padding-top: 4.5rem;
+    padding-bottom: 5rem;
+}
+
+.eyebrow {
+    margin-bottom: 0.5rem;
+    color: #93c5fd;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.hero h1 {
+    max-width: 650px;
+    margin-bottom: 1rem;
+    font-size: clamp(2.4rem, 6vw, 4.2rem);
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.hero-description {
+    max-width: 580px;
+    margin-bottom: 1.8rem;
+    color: #dbeafe;
+    font-size: 1.1rem;
+}
+
+.page-content {
+    padding-top: 4rem;
+    padding-bottom: 4rem;
+}
+
+.section-heading {
+    margin-bottom: 1.5rem;
+}
+
+.section-heading .eyebrow {
+    color: #2563eb;
+}
+
+.section-heading h2 {
+    margin-bottom: 0.35rem;
+    color: #172554;
+    font-weight: 800;
+}
+
+.section-intro {
+    color: #64748b;
+}
+
+.profile-card,
+.content-card,
+.registration-card {
+    padding: 2rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 1rem;
+    background: #ffffff;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.05);
+}
+
+.profile-card {
+    text-align: center;
+}
+
+.avatar {
+    display: grid;
+    width: 92px;
+    height: 92px;
+    margin: 0 auto;
+    place-items: center;
+    border-radius: 50%;
+    color: #ffffff;
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    font-size: 1.8rem;
+    font-weight: 800;
+}
+
+.profile-tag {
+    display: inline-block;
+    padding: 0.35rem 0.8rem;
+    border-radius: 2rem;
+    color: #1d4ed8;
+    background: #dbeafe;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.profile-card hr {
+    margin: 1.5rem 0;
+    border-color: #e2e8f0;
+}
+
+.profile-card p {
+    margin-bottom: 1rem;
+    color: #64748b;
+    font-size: 0.93rem;
+}
+
+.profile-card strong {
+    color: #243247;
+}
+
+.content-card h3 {
+    color: #172554;
+    font-weight: 700;
+}
+
+.content-card p {
+    color: #64748b;
+}
+
+.skill-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+}
+
+.skill-list span {
+    padding: 0.45rem 0.85rem;
+    border: 1px solid #bfdbfe;
+    border-radius: 0.5rem;
+    color: #1d4ed8;
+    background: #eff6ff;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.registration-section {
+    padding-top: 5rem;
+}
+
+.registration-card {
+    max-width: 900px;
+}
+
+.form-label,
+fieldset legend {
+    color: #334155;
+    font-weight: 600;
+}
+
+.form-control,
+.form-select {
+    min-height: 46px;
+    border-color: #cbd5e1;
+}
+
+textarea.form-control {
+    min-height: auto;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.15);
+}
+
+.btn-primary {
+    border-color: #1d4ed8;
+    background: #1d4ed8;
+}
+
+.btn-primary:hover {
+    border-color: #1e40af;
+    background: #1e40af;
+}
+
+.site-footer {
+    padding: 1.4rem 0;
+    color: #cbd5e1;
+    background: #172554;
+    font-size: 0.9rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 767.98px) {
+    .hero {
+        padding-top: 3.2rem;
+        padding-bottom: 3.5rem;
+    }
+
+    .page-content {
+        padding-top: 2.8rem;
+        padding-bottom: 3rem;
+    }
+
+    .profile-card,
+    .content-card,
+    .registration-card {
+        padding: 1.35rem;
+    }
+
+    .registration-section {
+        padding-top: 3.5rem;
+    }
+
+    .nav-link {
+        margin-left: 0;
+    }
+}
+
+@media (max-width: 420px) {
+    .hero h1 {
+        font-size: 2.35rem;
+    }
+
+    .hero-description {
+        font-size: 1rem;
+    }
+
+    .registration-card .btn {
+        width: 100%;
+        margin: 0.25rem 0;
+    }
+
+    .registration-card .btn-outline-secondary {
+        margin-left: 0 !important;
+    }
+}
